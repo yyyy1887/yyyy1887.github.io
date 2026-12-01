@@ -4,6 +4,7 @@
   <!-- 
     ====================================================================
     [ REVISION HISTORY ]
+    - REV 1.85 (2026-11-25) : 노트 입력창을 메모와 같은 서식 편집창으로 전환 — 입력하는 대로 서식 표시, Ctrl+B/I/U/X·형광펜을 켜고 이어서 입력, 선택한 글자만 A+/A− 크기 변경, 글머리·체크 줄 Enter 자동 이어쓰기, 실행 취소(Ctrl+Z) 유지, 붙여넣기는 일반 텍스트. 저장은 기존과 같은 텍스트(#태그·TODO·M: 일정·모바일 호환) + 서식 정보
     - REV 1.84 (2026-11-24) : 해시태그 체크박스 위치를 숫자(노트 수) 오른쪽 끝으로 이동
     - REV 1.83 (2026-11-24) : 화이트보드 카드/상자 크기가 다른 화면에 다녀오면 줄어드는 문제 수정(숨김 상태의 크기 0 저장 방지, 이미 줄어든 카드 자동 복구)
     - REV 1.82 (2026-11-24) : 사이드바 상/하 분할(위=해시태그, 아래=폴더, 경계선 드래그로 크기 조절) · 해시태그 체크박스(체크 시 화이트보드에 카드 표시) · 해시태그 끌어서 이동(다른 태그 위=하위로, 빈 영역=최상위, 노트 본문 #태그 일괄 변경)
@@ -54,7 +55,7 @@
   -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My_Work_Space (REV 1.84)</title>
+  <title>My_Work_Space (REV 1.85)</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <!-- Google Identity Services (OAuth 2.0) -->
@@ -213,8 +214,19 @@
     .editor-wrapper { flex: 1; position: relative; display: flex; flex-direction: column; min-height: 300px; height: 100%; }
     @font-face { font-family: 'MWSEditor'; font-weight: 400; font-style: normal;
       src: local('Segoe UI'), local('SegoeUI'), local('Helvetica Neue'), local('Roboto'), local('Arial'), local('Liberation Sans'), local('DejaVu Sans'); }
-    .textarea-editor { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: transparent; border: none; color: transparent; caret-color: var(--text-main); font-family: 'MWSEditor', var(--font-family); font-size: var(--ed-fs, 15px); scrollbar-gutter: stable; line-height: 1.6; resize: none; outline: none; tab-size: 2; z-index: 2; padding: 0; margin: 0; overflow-y: auto; white-space: pre-wrap; word-break: break-all; }
-    .preview-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; font-family: 'MWSEditor', var(--font-family); font-size: var(--ed-fs, 15px); scrollbar-gutter: stable; line-height: 1.6; white-space: pre-wrap; word-break: break-all; color: var(--text-main); z-index: 1; padding: 0; margin: 0; overflow: hidden; }
+    .note-rich { position: absolute; top: 0; left: 0; width: 100%; height: 100%; color: var(--text-main); font-family: 'MWSEditor', var(--font-family); font-size: var(--ed-fs, 15px); scrollbar-gutter: stable; line-height: 1.6; outline: none; tab-size: 2; z-index: 2; padding: 0; margin: 0; overflow-y: auto; white-space: pre-wrap; word-break: break-all; }
+    .note-rich > div { min-height: 1.6em; }
+    .note-rich b, .note-rich strong { font-weight: 700; color: #fff; }
+    .note-rich i, .note-rich em { font-style: italic; }
+    .note-rich u { text-decoration: underline; }
+    .note-rich s, .note-rich strike { text-decoration: line-through; opacity: .6; }
+    .note-rich.is-empty::before { content: attr(data-placeholder); position: absolute; left: 0; top: 0; color: var(--text-muted); opacity: .7; white-space: pre-line; pointer-events: none; }
+    .note-rich .ln-title { color: #fff; font-weight: 700; }
+    .note-rich .cal-line, .note-rich .calm-line { width: fit-content; max-width: 100%; border-radius: 2px; }
+    .note-rich .img-line { color: transparent; }
+    .note-rich .img-anchor { user-select: none; }
+    .note-rich .img-anchor img { pointer-events: none; }
+    ::highlight(mws-tag) { color: #7f6df2; }
 
     .img-anchor { position: relative; display: inline-block; width: 0; height: 0; }
     .img-anchor img { position: absolute; left: 0; top: 2px; max-width: none; border-radius: 4px; border: 1px solid var(--border); background: #fff; }
@@ -642,8 +654,7 @@
           <button data-c="big" title="글자 확대 (Ctrl+Shift+&gt; · Ctrl+])">A+</button><button data-c="small" title="글자 축소 (Ctrl+Shift+&lt; · Ctrl+[)">A−</button>
         </div>
         <div class="editor-wrapper">
-          <div id="preview-overlay" class="preview-overlay"></div>
-          <textarea id="textarea-editor" class="textarea-editor" spellcheck="false" placeholder="내용을 입력하세요...&#10;&#10;@@ 대제목&#10;@@@ 중제목&#10;@@@@ 소제목&#10;&#10;#RP_SEC_표준_Slurry&#10;[] Slurry 휴미디 N2 Flow 유량 2~5LPM인지 확인 / @양승기" onscroll="syncScroll(this)"></textarea>
+          <div id="textarea-editor" class="note-rich is-empty" contenteditable="true" spellcheck="false" data-placeholder="내용을 입력하세요...&#10;&#10;@@ 대제목&#10;@@@ 중제목&#10;@@@@ 소제목&#10;&#10;#RP_SEC_표준_Slurry&#10;[] Slurry 휴미디 N2 Flow 유량 2~5LPM인지 확인 / @양승기"></div>
         </div>
         </div>
         <div class="editor-splitter" id="memo-splitter" title="끌어서 폭 조절"></div>
@@ -694,6 +705,13 @@
       <div class="revision-dashboard" id="revision-view">
         <div class="revision-title"><i class="fa-solid fa-code-branch" style="color: var(--accent);"></i> 프로그램 Revision 관리 이력</div>
         <div class="rev-list">
+          <div class="rev-card">
+            <div class="rev-card-header">
+              <span class="rev-version">REV 1.85</span>
+              <span class="rev-date">2026-11-25</span>
+            </div>
+            <div class="rev-desc">노트 입력 방식을 메모와 동일하게 전환: 편집창에서 입력하는 대로 굵게/기울임/밑줄/취소선/형광펜/글자 크기가 바로 표시되고, 선택 없이 서식을 켜면 이어서 입력하는 글자에 적용됨. A+/A−는 선택한 글자만 변경(선택 없으면 노트 기본 크기). 글머리(-)·체크([]) 줄은 Enter로 자동 이어쓰기, Ctrl+Z 실행 취소 지원, 붙여넣기는 일반 텍스트. 본문은 기존과 같은 일반 텍스트로 저장되어 #태그·TODO·M: 일정·모바일 버전은 그대로 동작.</div>
+          </div>
           <div class="rev-card">
             <div class="rev-card-header">
               <span class="rev-version">REV 1.84</span>
@@ -1144,6 +1162,7 @@
     /* ===== /이미지 붙여넣기 ===== */
 
     async function init() {
+      initRichEditor();
       checkAuth();
       purgeOldGitHubConfig();
       loadGoogleCalConfig();
@@ -1927,6 +1946,13 @@
     }
 
     function getCaretCoords(textarea, pos) {
+      if (textarea.isContentEditable) {
+        const pt = edPoint(pos), r = document.createRange();
+        r.setStart(pt[0], pt[1]); r.collapse(true);
+        let rc = r.getClientRects()[0] || r.getBoundingClientRect();
+        if (!rc || (!rc.height && !rc.top)) rc = (pt[0].nodeType === 1 ? pt[0] : pt[0].parentElement).getBoundingClientRect();
+        return { top: rc.top, left: rc.left, lineH: rc.height || parseFloat(getComputedStyle(textarea).lineHeight) || 24 };
+      }
       const cs = getComputedStyle(textarea);
       const mirror = document.createElement('div');
       [
@@ -2129,76 +2155,47 @@
 
     function bindEditorSmartKeys() {
       const textarea = document.getElementById('textarea-editor');
+      // 네이티브 편집(execCommand)으로 처리 → 실행 취소(Ctrl+Z) 유지
+      const nativeAt = (a, b, text) => { textarea.setSelectionRange(a, b); if (text) document.execCommand('insertText', false, text); else document.execCommand('delete'); };
 
-      textarea.addEventListener('keydown', function(e) {
-        const start = this.selectionStart;
-        const end = this.selectionEnd;
-        const value = this.value;
+      textarea.addEventListener('keydown', function (e) {
+        if (e.isComposing || e.keyCode === 229) return;
+        const value = textarea.value, start = textarea.selectionStart, end = textarea.selectionEnd;
 
         if (e.key === 'Tab') {
           e.preventDefault();
-
-          const lineStart = value.lastIndexOf('\n', start - 1) + 1;
-          const lineEnd = value.indexOf('\n', end);
-          const actualLineEnd = lineEnd === -1 ? value.length : lineEnd;
-          const currentLine = value.substring(lineStart, actualLineEnd);
-
+          const first = value.lastIndexOf('\n', start - 1) + 1, limit = (end > start && value[end - 1] === '\n') ? end - 1 : end;
+          const starts = []; let q = first;
+          for (;;) { starts.push(q); const nx = value.indexOf('\n', q); if (nx === -1 || nx >= limit) break; q = nx + 1; }
+          let da = 0, db = 0;
           if (!e.shiftKey) {
-            this.value = value.substring(0, lineStart) + '  ' + currentLine + value.substring(actualLineEnd);
-            this.selectionStart = start + 2;
-            this.selectionEnd = end + 2;
+            for (let i = starts.length - 1; i >= 0; i--) nativeAt(starts[i], starts[i], '  ');
+            da = 2; db = 2 * starts.length;
           } else {
-            if (currentLine.startsWith('  ')) {
-              this.value = value.substring(0, lineStart) + currentLine.substring(2) + value.substring(actualLineEnd);
-              this.selectionStart = Math.max(lineStart, start - 2);
-              this.selectionEnd = Math.max(lineStart, end - 2);
-            } else if (currentLine.startsWith(' ')) {
-              this.value = value.substring(0, lineStart) + currentLine.substring(1) + value.substring(actualLineEnd);
-              this.selectionStart = Math.max(lineStart, start - 1);
-              this.selectionEnd = Math.max(lineStart, end - 1);
+            let removedFirst = 0, removedAll = 0;
+            for (let i = starts.length - 1; i >= 0; i--) {
+              const k = value.startsWith('  ', starts[i]) ? 2 : (value[starts[i]] === ' ' ? 1 : 0);
+              if (k) { nativeAt(starts[i], starts[i] + k, ''); removedAll += k; if (i === 0) removedFirst = k; }
             }
+            da = -removedFirst; db = -removedAll;
           }
-
-          triggerEditorInput();
+          textarea.setSelectionRange(Math.max(first, start + da), Math.max(first, end + db));
+          return;
         }
 
-        if (e.key === 'Enter') {
+        if (e.key === 'Enter' && !e.shiftKey && start === end) {
           const lineStart = value.lastIndexOf('\n', start - 1) + 1;
           const currentLine = value.substring(lineStart, start);
           const bulletMatch = currentLine.match(/^(\s*)([-\*\+])\s+/);
           const todoMatch = currentLine.match(/^(\s*)\[([ xX]?)\]\s+/);
-
-          if (bulletMatch) {
-            const indent = bulletMatch[1];
-            const bullet = bulletMatch[2];
-            const contentAfterBullet = currentLine.substring(bulletMatch[0].length).trim();
-
-            if (contentAfterBullet === '') {
-              e.preventDefault();
-              this.value = value.substring(0, lineStart) + value.substring(start);
-              this.selectionStart = this.selectionEnd = lineStart;
-            } else {
-              e.preventDefault();
-              const newLinePrefix = `\n${indent}${bullet} `;
-              this.value = value.substring(0, start) + newLinePrefix + value.substring(end);
-              this.selectionStart = this.selectionEnd = start + newLinePrefix.length;
-            }
-            triggerEditorInput();
-          } else if (todoMatch) {
-            const indent = todoMatch[1];
-            const contentAfterTodo = currentLine.substring(todoMatch[0].length).trim();
-
-            if (contentAfterTodo === '') {
-              e.preventDefault();
-              this.value = value.substring(0, lineStart) + value.substring(start);
-              this.selectionStart = this.selectionEnd = lineStart;
-            } else {
-              e.preventDefault();
-              const newLinePrefix = `\n${indent}[] `;
-              this.value = value.substring(0, start) + newLinePrefix + value.substring(end);
-              this.selectionStart = this.selectionEnd = start + newLinePrefix.length;
-            }
-            triggerEditorInput();
+          const m = bulletMatch || todoMatch;
+          if (!m) return;                                   // 일반 줄 → 기본 Enter
+          e.preventDefault();
+          if (currentLine.substring(m[0].length).trim() === '') {
+            nativeAt(lineStart, start, '');                 // 빈 항목에서 Enter → 글머리/체크 해제
+          } else {
+            document.execCommand('insertParagraph');
+            document.execCommand('insertText', false, bulletMatch ? `${m[1]}${m[2]} ` : `${m[1]}[] `);
           }
         }
       });
@@ -2232,7 +2229,7 @@
           note.content = textarea.value;
           saveData();
           updatePreviewOverlay(textarea.value);
-          renderRightPanel();
+          clearTimeout(window.__rpTimer); window.__rpTimer = setTimeout(renderRightPanel, 400);   // 입력이 멈춘 뒤 갱신 (실행 취소가 끊기지 않게)
         }
       });
 
@@ -2361,49 +2358,8 @@
       }
     }
 
-    function updatePreviewOverlay(text) {
-      const overlay = document.getElementById('preview-overlay');
-      if (!text) {
-        overlay.innerHTML = '';
-        return;
-      }
-
-      const escaped = text
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-
-      const nt = findNode(state.tree, state.activeNoteId);
-      const marks = (nt && nt.marks && nt.marks.length && nt.mh === mkHash(text)) ? nt.marks : [];
-      const rawLines = text.split('\n'); let off = 0;
-      const lines = escaped.split('\n');
-      const processedLines = lines.map((line, li) => {
-        const rl = rawLines[li] || '', ls = off; off += rl.length + 1;
-        let processed = marks.length ? mkRuns(rl, ls, marks) : line;
-
-        const imgM = line.match(/^!\[img:([A-Za-z0-9]+):(\d+):(\d+)\]\s*$/);
-        if (imgM) {
-          const url = IMG_CACHE.get(imgM[1]);
-          return url
-            ? `<span class="img-anchor">&#8203;<img src="${url}" style="width:${imgM[3]}px;height:auto;"></span>`
-            : `<span class="img-anchor">&#8203;<span class="img-missing">[이미지 없음: ${imgM[1]}]</span></span>`;
-        }
-
-        const calHl = line.match(CAL_LINE_REGEX);
-        if (calHl) {
-          return `<span class="${['mm', 'calm'].includes(calHl[1].toLowerCase()) ? 'calm-line' : 'cal-line'}">${processed}</span>`;
-        }
-
-        if (processed.startsWith('@@@@') || processed.startsWith('@@@') || processed.startsWith('@@')) {
-          processed = `<span class="bold-title">${processed}</span>`;
-        }
-
-        processed = processed.replace(/(#[^\s#<]+)/g, '<span class="hashtag-highlight">$1</span>');
-
-        return processed;
-      });
-
-      overlay.innerHTML = processedLines.join('\n') + '\n';
+    function updatePreviewOverlay(text) {   // REV 1.85: 입력창이 직접 서식을 표시 → 줄 꾸밈(제목/일정/태그/이미지)만 갱신
+      edDecorate();
     }
 
     function switchView(viewName) {
@@ -3345,8 +3301,7 @@
 
       if (!note || note.type !== 'file') {
         document.getElementById('note-title-input').value = '';
-        textarea.value = '';
-        updatePreviewOverlay('');
+        edLoad('', [], null);
         document.getElementById('current-path-label').textContent = 'My_Work_Space';
         renderTags();
         return;
@@ -3354,8 +3309,7 @@
 
       document.getElementById('note-title-input').value = note.name;
       mkHeal(note);
-      textarea.value = note.content || '';
-      updatePreviewOverlay(note.content || '');
+      edLoad(note.content || '', (note.marks && note.mh === mkHash(note.content || '')) ? note.marks : [], note.id);
       
       const parent = findParentNode(state.tree, note.id);
       document.getElementById('current-path-label').textContent = `${parent ? parent.name : 'My_Work_Space'} / ${note.name}`;
@@ -4238,16 +4192,9 @@
         let start = 0;
         for (let i = 0; i < lineIndex && i < lines.length; i++) start += lines[i].length + 1;
         const end = start + (lines[lineIndex] || '').length;
-        const cs = getComputedStyle(ta), mir = document.createElement('div');
-        ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'tabSize']
-          .forEach(k => { mir.style[k] = cs[k]; });
-        Object.assign(mir.style, { position: 'absolute', visibility: 'hidden', left: '-9999px', top: '0', boxSizing: 'content-box',
-          whiteSpace: 'pre-wrap', wordBreak: 'break-word', width: (ta.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) + 'px' });
-        mir.textContent = ta.value.substring(0, start) + '\u200b';
-        document.body.appendChild(mir);
-        const y = mir.scrollHeight; mir.remove();
         ta.focus(); ta.setSelectionRange(start, end);
-        ta.scrollTop = Math.max(0, y - ta.clientHeight / 3);
+        const L = edScan().lines[lineIndex];
+        if (L && L.el) ta.scrollTop = Math.max(0, L.el.offsetTop - ta.clientHeight / 3);
         ta.dispatchEvent(new Event('scroll'));
       }, 80);
     }
@@ -5026,56 +4973,364 @@
       }
       return null;
     }
+    /* REV 1.85: 노트 서식도 메모와 같은 방식(편집창 직접 서식, 선택 없이 켜면 이어서 입력에 적용) */
+    function noteFontStep(el, d) {
+      const sel = getSelection(), clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+      if (!sel.rangeCount || sel.isCollapsed || !el.contains(sel.anchorNode)) {       // 선택 없음 → 노트 기본 글자 크기
+        const ns = clamp((parseFloat(getComputedStyle(el).fontSize) || 15) + d, 11, 30);
+        document.documentElement.style.setProperty('--ed-fs', ns + 'px');
+        try { localStorage.setItem('mws_ed_fs', ns); } catch (e) { }
+        return;
+      }
+      const rg = sel.getRangeAt(0);
+      let n0 = rg.startContainer;
+      if (n0.nodeType === 1 && n0.childNodes[rg.startOffset]) n0 = n0.childNodes[rg.startOffset];
+      const node = n0.nodeType === 1 ? n0 : n0.parentElement;
+      const ns = clamp((parseFloat(getComputedStyle(node).fontSize) || 15) + d, 8, 60);
+      document.execCommand('fontSize', false, '7');
+      const spans = [];
+      el.querySelectorAll('font[size="7"]').forEach(f => {
+        const sp = document.createElement('span'); sp.style.fontSize = ns + 'px';
+        while (f.firstChild) sp.appendChild(f.firstChild);
+        sp.querySelectorAll('span').forEach(x => { x.style.removeProperty('font-size'); if (!x.getAttribute('style')) x.replaceWith(...x.childNodes); });
+        f.replaceWith(sp); spans.push(sp);
+      });
+      if (spans.length) { const r = document.createRange(); r.setStartBefore(spans[0]); r.setEndAfter(spans[spans.length - 1]); sel.removeAllRanges(); sel.addRange(r); }
+      edCache = null; el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    function noteBulletToggle(ta) {
+      const v = ta.value, a = ta.selectionStart, b = ta.selectionEnd, ls = v.lastIndexOf('\n', a - 1) + 1;
+      let le = v.indexOf('\n', (b > a && v[b - 1] === '\n') ? b - 1 : b); if (le === -1) le = v.length;
+      const lines = v.substring(ls, le).split('\n'), all = lines.every(l => !l.trim() || /^\s*[-*+]\s/.test(l));
+      let q = ls, total = 0; const ops = lines.map(l => { const o = { s: q, l }; q += l.length + 1; return o; });
+      for (let i = ops.length - 1; i >= 0; i--) {
+        const { s, l } = ops[i]; if (!l.trim()) continue;
+        if (all) { const m = l.match(/^(\s*)[-*+]\s/); ta.setSelectionRange(s + m[1].length, s + m[0].length); document.execCommand('delete'); total -= (m[0].length - m[1].length); }
+        else { const ind = l.match(/^\s*/)[0].length; ta.setSelectionRange(s + ind, s + ind); document.execCommand('insertText', false, '- '); total += 2; }
+      }
+      ta.setSelectionRange(ls, Math.max(ls, le + total));
+    }
     function noteFmt(cmd) {
       const ta = document.getElementById('textarea-editor'), n = findNode(state.tree, state.activeNoteId);
       if (!ta || !n || n.type !== 'file') return;
       ta.focus();
-      if (cmd === 'big' || cmd === 'small') {                // 노트 글자 크기 (입력칸·미리보기 공통)
-        const ns = Math.min(30, Math.max(11, (parseFloat(getComputedStyle(ta).fontSize) || 15) + (cmd === 'big' ? 1 : -1)));
-        document.documentElement.style.setProperty('--ed-fs', ns + 'px');
-        try { localStorage.setItem('mws_ed_fs', ns); } catch (e) {}
-        updatePreviewOverlay(ta.value); return;
+      if (cmd === 'big' || cmd === 'small') { noteFontStep(ta, cmd === 'big' ? 2 : -2); return; }
+      if (cmd === 'ul') { noteBulletToggle(ta); return; }
+      if (cmd === 'hl') {
+        const v = document.queryCommandValue('hiliteColor') || '';
+        const on = v && !/^(transparent|rgba\(0, 0, 0, 0\))$/i.test(v);
+        document.execCommand('hiliteColor', false, on ? 'transparent' : ED_RGBA_H); return;
       }
-      if (cmd === 'ul') {                                    // 선택한 줄의 글머리 기호(- ) 토글
-        const v = ta.value, a = ta.selectionStart, b = ta.selectionEnd, ls = v.lastIndexOf('\n', a - 1) + 1;
-        let le = v.indexOf('\n', (b > a && v[b - 1] === '\n') ? b - 1 : b); if (le === -1) le = v.length;
-        const lines = v.substring(ls, le).split('\n'), all = lines.every(l => !l.trim() || /^\s*[-*+]\s/.test(l));
-        const nl = lines.map(l => !l.trim() ? l : all ? l.replace(/^(\s*)[-*+]\s/, '$1') : l.replace(/^(\s*)/, '$1- ')).join('\n');
-        ta.setRangeText(nl, ls, le, 'select'); ta.dispatchEvent(new Event('input')); return;
-      }
-      const t = { bold: 'b', italic: 'i', underline: 'u', strike: 's', hl: 'h' }[cmd];
-      if (!t) return;
-      const a = ta.selectionStart, b = ta.selectionEnd;
-      if (a === b) { mkPend[t] = !mkPend[t]; showCalToast(`${{ b: '굵게', i: '기울임', u: '밑줄', s: '취소선', h: '형광펜' }[t]} ${mkPend[t] ? '켜짐: 이어서 입력하는 글자에 적용' : '꺼짐'}`); return; }
-      n.marks = mkToggle(n.marks || [], t, a, b, ta.value.length); n.mh = mkHash(ta.value);
-      saveData(); updatePreviewOverlay(ta.value);
+      const map = { bold: 'bold', italic: 'italic', underline: 'underline', strike: 'strikeThrough' };
+      if (map[cmd]) document.execCommand(map[cmd]);
     }
     function bindNoteFormat() {
       const ta = document.getElementById('textarea-editor'); if (!ta) return;
-      try { const fs = localStorage.getItem('mws_ed_fs'); if (fs) document.documentElement.style.setProperty('--ed-fs', fs + 'px'); } catch (e) {}
-      ta.addEventListener('input', () => {      // capture: 본문 저장보다 먼저 실행해 이전 내용과 비교
-        const n = findNode(state.tree, state.activeNoteId); if (!n || n.type !== 'file') return;
-        const oldT = n.content || '', newT = ta.value, pend = Object.keys(mkPend).filter(k => mkPend[k]);
-        if ((n.marks && n.marks.length) || pend.length) {
-          let mk = mkAdjust(n.marks || [], oldT, newT);
-          if (pend.length && newT.length > oldT.length) { const { p, sn } = mkDiff(oldT, newT); pend.forEach(t => { mk = mk.concat([{ s: p, e: sn, t }]); }); mk = mkNorm(mk, newT.length); }
-          n.marks = mk; n.mh = mkHash(newT); mkSnaps[n.id] = newT;
+      try { const fs = localStorage.getItem('mws_ed_fs'); if (fs) document.documentElement.style.setProperty('--ed-fs', fs + 'px'); } catch (e) { }
+      ta.addEventListener('input', () => {      // capture: 본문 저장보다 먼저 실행 — 화면의 서식을 그대로 marks 로 기록
+        edCache = null;
+        if (!edComposing) edEnsureStructure();
+        const t = edGet(), n = findNode(state.tree, state.activeNoteId);
+        ta.classList.toggle('is-empty', t === '');
+        if (n && n.type === 'file') {
+          const mk = edMarks();
+          if (mk.length || (n.marks && n.marks.length)) { n.marks = mk; n.mh = mkHash(t); }
+          mkSnaps[n.id] = t;
         }
+        edDecorate();
       }, true);
       ta.addEventListener('keydown', (e) => {
-        if (!(e.ctrlKey || e.metaKey) || e.altKey) {
-          if (/^(Arrow|Home|End|Page)/.test(e.key)) for (const k in mkPend) mkPend[k] = false;
-          return;
-        }
+        if (e.key === 'Enter' && e.shiftKey && !(e.ctrlKey || e.metaKey) && !e.isComposing) { e.preventDefault(); document.execCommand('insertParagraph'); return; }
+        if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
         const cmd = fmtKeyCmd(e);
         if (!cmd) return;
         e.preventDefault(); e.stopPropagation(); noteFmt(cmd);
       }, true);
-      ta.addEventListener('mousedown', () => { for (const k in mkPend) mkPend[k] = false; });
       document.addEventListener('mousedown', (e) => { if (e.target.closest && e.target.closest('.note-tb button')) e.preventDefault(); });
       document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.note-tb button'); if (b) noteFmt(b.dataset.c); });
     }
     /* ===== /노트 서식 ===== */
+
+
+    /* ===== REV 1.85: 노트 입력창 = 메모와 같은 서식 편집창 (contenteditable) =====
+       저장 형식은 그대로: 본문(content)은 일반 텍스트(#태그·TODO·M: 일정·모바일 호환), 서식은 marks(b/i/u/s/h + 글자크기 zNN).
+       textarea 와 같은 API(value / selectionStart·End / setRangeText 등)를 편집창 요소에 붙여 기존 기능을 그대로 사용 */
+    const ED_RGBA_H = 'rgba(255, 213, 79, 0.38)';
+    const ED_BLOCK = /^(DIV|P|LI|UL|OL|H[1-6]|BLOCKQUOTE|PRE)$/;
+    let edCache = null, edLastSel = [0, 0], edComposing = false, edLoadedId = null, edRaf = 0;
+    const edRoot = () => document.getElementById('textarea-editor');
+
+    function edStyleOf(el, fl, sz) {
+      const t = el.tagName, st = el.style;
+      if (t === 'B' || t === 'STRONG') fl |= 1; else if (t === 'I' || t === 'EM') fl |= 2; else if (t === 'U') fl |= 4; else if (t === 'S' || t === 'STRIKE' || t === 'DEL') fl |= 8;
+      if (st) {
+        if (st.fontWeight === 'bold' || parseInt(st.fontWeight, 10) >= 600) fl |= 1;
+        if (st.fontStyle === 'italic') fl |= 2;
+        const td = st.textDecorationLine || st.textDecoration || '';
+        if (/underline/.test(td)) fl |= 4;
+        if (/line-through/.test(td)) fl |= 8;
+        const bg = st.backgroundColor;
+        if (bg && !/^(transparent|rgba\(\s*0,\s*0,\s*0,\s*0\s*\))$/i.test(bg)) fl |= 16;
+        if (st.fontSize && /px$/.test(st.fontSize)) sz = Math.round(parseFloat(st.fontSize));
+      }
+      return [fl, sz];
+    }
+
+    // 편집창 DOM → 줄/조각 목록 (한 번 계산해 캐시, 입력 이벤트마다 무효화)
+    function edScan() {
+      if (edCache) return edCache;
+      const root = edRoot(), lines = [];
+      let cur = null, blk = null;
+      const mkLine = (el) => ({ el, pieces: [], text: '', len: 0, ls: 0 });
+      const open = () => cur || (cur = mkLine(blk));
+      const close = () => { if (cur) { lines.push(cur); cur = null; } };
+      (function walk(node, fl, sz) {
+        const kids = node.childNodes;
+        for (let i = 0; i < kids.length; i++) {
+          const c = kids[i];
+          if (c.nodeType === 3) {
+            const v = c.nodeValue;
+            if (v.length) { const L = open(); L.pieces.push({ node: c, start: L.len, len: v.length, f: fl, z: sz }); L.len += v.length; L.text += v.replace(/\u00a0/g, ' '); }
+            continue;
+          }
+          if (c.nodeType !== 1) continue;
+          if (c.classList && c.classList.contains('img-anchor')) continue;
+          const tag = c.tagName;
+          if (tag === 'BR') {
+            if (i === kids.length - 1 && node !== root) continue;      // 빈 줄 자리표시 <br>
+            if (cur) close(); else lines.push(mkLine(blk));
+            continue;
+          }
+          if (ED_BLOCK.test(tag)) {
+            if (cur && cur.len === 0) cur = null; else close();
+            const prev = blk; blk = c; cur = mkLine(c);
+            walk(c, fl, sz);
+            close(); blk = prev;
+            continue;
+          }
+          const r = edStyleOf(c, fl, sz);
+          walk(c, r[0], r[1]);
+        }
+      })(root, 0, 0);
+      close();
+      if (!lines.length) lines.push(mkLine(root.firstElementChild));
+      let ls = 0; const map = new Map();
+      lines.forEach(L => { L.ls = ls; L.pieces.forEach(p => { p.gs = ls + p.start; map.set(p.node, { L, p }); }); ls += L.len + 1; });
+      return (edCache = { lines, text: lines.map(L => L.text).join('\n'), map });
+    }
+    const edGet = () => edScan().text;
+
+    function edMarks() {
+      const sc = edScan(), out = [];
+      sc.lines.forEach(L => L.pieces.forEach(p => {
+        if (!p.len) return;
+        const s = p.gs, e = s + p.len;
+        for (const t in MK_BIT) if (p.f & MK_BIT[t]) out.push({ s, e, t });
+        if (p.z) out.push({ s, e, t: 'z' + p.z });
+      }));
+      return mkNorm(out, sc.text.length);
+    }
+
+    // 텍스트 위치 ↔ DOM 위치
+    function edPoint(off) {
+      const sc = edScan(); let li = 0;
+      for (let i = 0; i < sc.lines.length; i++) { if (sc.lines[i].ls <= off) li = i; else break; }
+      const L = sc.lines[li], rel = Math.max(0, Math.min(off - L.ls, L.len));
+      if (!L.pieces.length) return [L.el || edRoot(), 0];
+      for (const p of L.pieces) if (rel <= p.start + p.len) return [p.node, Math.max(0, rel - p.start)];
+      const q = L.pieces[L.pieces.length - 1]; return [q.node, q.len];
+    }
+    function edOffset(node, off) {
+      const sc = edScan();
+      let n = node, o = off, guard = 0;
+      while (n.nodeType === 1 && guard++ < 60) {
+        const k = n.childNodes;
+        if (!k.length) break;
+        if (o < k.length) { n = k[o]; o = 0; } else { n = k[k.length - 1]; o = n.nodeType === 3 ? n.nodeValue.length : n.childNodes.length; }
+      }
+      if (n.nodeType === 3) { const h = sc.map.get(n); if (h) return h.L.ls + h.p.start + Math.min(o, h.p.len); }
+      for (const L of sc.lines) {
+        if (L.el && (L.el === n || L.el.contains(n))) {
+          if (!L.pieces.length) return L.ls;
+          return (n.compareDocumentPosition(L.pieces[0].node) & Node.DOCUMENT_POSITION_FOLLOWING) ? L.ls : L.ls + L.len;
+        }
+      }
+      return sc.text.length;
+    }
+    function edGetSel() {
+      const s = getSelection(), root = edRoot();
+      if (s.rangeCount && root.contains(s.anchorNode) && root.contains(s.focusNode)) {
+        const r = s.getRangeAt(0), a = edOffset(r.startContainer, r.startOffset), b = edOffset(r.endContainer, r.endOffset);
+        edLastSel = [Math.min(a, b), Math.max(a, b)];
+      }
+      return edLastSel;
+    }
+    function edSetSel(a, b) {
+      if (b === undefined) b = a;
+      const len = edGet().length; a = Math.max(0, Math.min(a, len)); b = Math.max(a, Math.min(b, len));
+      const p1 = edPoint(a), p2 = edPoint(b), r = document.createRange();
+      r.setStart(p1[0], p1[1]); r.setEnd(p2[0], p2[1]);
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      edLastSel = [a, b];
+    }
+
+    // 본문+서식 → 편집창 HTML
+    function edHtml(text, marks) {
+      const n = text.length, fl = new Uint8Array(n), zs = new Uint8Array(n);
+      marks.forEach(m => {
+        const bit = MK_BIT[m.t], z = bit ? 0 : (m.t && m.t[0] === 'z' ? parseInt(m.t.slice(1), 10) : 0);
+        if (!bit && !(z > 0 && z < 256)) return;
+        for (let k = Math.max(0, m.s); k < Math.min(n, m.e); k++) { if (bit) fl[k] |= bit; else zs[k] = z; }
+      });
+      const esc = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const wrap = (h, f, z) => {
+        if (f & 16) h = `<span style="background-color: ${ED_RGBA_H}">${h}</span>`;
+        if (f & 1) h = `<b>${h}</b>`; if (f & 2) h = `<i>${h}</i>`; if (f & 4) h = `<u>${h}</u>`; if (f & 8) h = `<s>${h}</s>`;
+        if (z) h = `<span style="font-size: ${z}px">${h}</span>`;
+        return h;
+      };
+      let html = '', off = 0;
+      text.split('\n').forEach(line => {
+        let h = '', i = 0;
+        while (i < line.length) {
+          const a = off + i; let j = i + 1;
+          while (j < line.length && fl[off + j] === fl[a] && zs[off + j] === zs[a]) j++;
+          const seg = esc(line.slice(i, j));
+          h += (fl[a] || zs[a]) ? wrap(seg, fl[a], zs[a]) : seg; i = j;
+        }
+        html += '<div>' + (h || '<br>') + '</div>'; off += line.length + 1;
+      });
+      return html;
+    }
+    function edRender(text, marks) {
+      const root = edRoot();
+      root.innerHTML = edHtml(text, marks || []);
+      edCache = null;
+      root.classList.toggle('is-empty', text === '');
+      edDecorate(true);
+    }
+    function edLoad(text, marks, id) {
+      const root = edRoot();
+      edRender(text, marks);
+      if (id !== edLoadedId) { root.scrollTop = 0; edLoadedId = id; }
+    }
+    // 브라우저가 만든 구조가 줄(div) 단위가 아니면 정리
+    function edEnsureStructure() {
+      const root = edRoot(); let bad = !root.firstChild;
+      for (const c of root.childNodes) { if (!(c.nodeType === 1 && c.tagName === 'DIV')) { bad = true; break; } }
+      if (!bad) return;
+      const sel = edGetSel().slice(), t = edGet(), mk = edMarks();
+      edRender(t, mk);
+      if (document.activeElement === root) edSetSel(sel[0], sel[1]);
+    }
+
+    // 줄 꾸밈: 제목(@@) · 일정(M:/MM:) · 이미지 · #태그 색 (글자 위치를 바꾸지 않아 한글 입력과 충돌 없음)
+    function edDecorate(now) {      // 입력 중에는 DOM 을 건드리지 않도록 잠시 쉴 때 반영 (실행 취소가 글자 단위로 쪼개지지 않게)
+      if (edComposing) return;
+      clearTimeout(edRaf);
+      if (now) edDecorateNow(); else edRaf = setTimeout(edDecorateNow, 300);
+    }
+    function edDecorateNow() {
+      const root = edRoot(); if (!root) return;
+      const sc = edScan(), ranges = [];
+      sc.lines.forEach(L => {
+        const el = L.el, t = L.text;
+        if (el && el !== root) {
+          const cal = t.match(CAL_LINE_REGEX), isM = cal && ['mm', 'calm'].includes(cal[1].toLowerCase());
+          el.classList.toggle('cal-line', !!cal && !isM);
+          el.classList.toggle('calm-line', !!cal && isM);
+          el.classList.toggle('ln-title', t.startsWith('@@'));
+          const im = t.match(/^!\[img:([A-Za-z0-9]+):(\d+):(\d+)\]\s*$/);
+          let a = null; for (const c of el.children) if (c.classList.contains('img-anchor')) { a = c; break; }
+          if (im) {
+            el.classList.add('img-line');
+            const url = IMG_CACHE.get(im[1]), key = im[1] + '|' + im[3] + '|' + (url ? 1 : 0);
+            if (!a || a.dataset.k !== key) {
+              if (a) a.remove();
+              a = document.createElement('span'); a.className = 'img-anchor'; a.contentEditable = 'false'; a.dataset.k = key;
+              a.innerHTML = url ? `<img src="${url}" style="width:${im[3]}px;height:auto;">` : `<span class="img-missing">[이미지 없음: ${im[1]}]</span>`;
+              el.insertBefore(a, el.firstChild);
+            }
+          } else { el.classList.remove('img-line'); if (a) a.remove(); }
+        }
+        const re = /#[^\s#]+/g; let m;
+        while ((m = re.exec(t))) {
+          const s0 = edPointIn(L, m.index), e0 = edPointIn(L, m.index + m[0].length);
+          if (s0 && e0) { const r = document.createRange(); r.setStart(s0[0], s0[1]); r.setEnd(e0[0], e0[1]); ranges.push(r); }
+        }
+      });
+      if (window.CSS && CSS.highlights && window.Highlight) CSS.highlights.set('mws-tag', new Highlight(...ranges));
+    }
+    function edPointIn(L, rel) {
+      for (const p of L.pieces) if (rel <= p.start + p.len) return [p.node, Math.max(0, rel - p.start)];
+      return null;
+    }
+
+    // 일반 텍스트 붙여넣기
+    function edInsertPlain(text) {
+      text = String(text || '').replace(/\r\n?/g, '\n');
+      const ta = edRoot(), parts = text.split('\n');
+      if (parts.length > 300) { const [a, b] = edGetSel(); ta.setRangeText(text, a, b, 'end'); ta.dispatchEvent(new Event('input', { bubbles: true })); return; }
+      parts.forEach((ln, i) => { if (i > 0) document.execCommand('insertParagraph'); if (ln) document.execCommand('insertText', false, ln); });
+    }
+
+    function initRichEditor() {
+      const ta = edRoot(); if (!ta) return;
+      try { document.execCommand('defaultParagraphSeparator', false, 'div'); } catch (e) { }
+      const nativeFocus = HTMLElement.prototype.focus;
+      Object.defineProperties(ta, {
+        value: { get: edGet, set(v) {
+          v = String(v == null ? '' : v);
+          const old = edGet(); if (v === old) return;
+          const mk = mkAdjust(edMarks(), old, v), had = document.activeElement === ta;
+          edRender(v, mk);
+          if (had) edSetSel(v.length);
+        } },
+        selectionStart: { get() { return edGetSel()[0]; }, set(v) { const e = Math.max(v, edGetSel()[1]); edSetSel(v, e); } },
+        selectionEnd: { get() { return edGetSel()[1]; }, set(v) { const s0 = Math.min(edGetSel()[0], v); edSetSel(s0, v); } }
+      });
+      ta.setSelectionRange = (a, b) => edSetSel(a, b);
+      ta.focus = function (opts) {
+        nativeFocus.call(ta, Object.assign({ preventScroll: true }, opts || {}));
+        const s = getSelection();
+        if (!(s.rangeCount && ta.contains(s.anchorNode))) edSetSel(edLastSel[0], edLastSel[1]);
+      };
+      ta.setRangeText = function (rep, s0, e0, mode) {
+        rep = String(rep);
+        if (s0 === undefined) { const sl = edGetSel(); s0 = sl[0]; e0 = sl[1]; }
+        s0 = Math.max(0, s0); e0 = Math.max(s0, e0 === undefined ? s0 : e0);
+        const old = edGet(), oldMarks = edMarks(), expect = old.slice(0, s0) + rep + old.slice(e0);
+        let done = false;
+        if (rep.indexOf('\n') === -1) {
+          if (document.activeElement !== ta) ta.focus();
+          edSetSel(s0, e0);
+          done = (rep === '' ? document.execCommand('delete') : document.execCommand('insertText', false, rep));
+          edCache = null;
+          if (done && edGet() !== expect) done = false;
+        }
+        if (!done) { edRender(expect, mkAdjust(oldMarks, old, expect)); }
+        if (mode === 'select') edSetSel(s0, s0 + rep.length);
+        else if (mode === 'start') edSetSel(s0, s0);
+        else edSetSel(s0 + rep.length, s0 + rep.length);
+      };
+      ta.addEventListener('compositionstart', () => { edComposing = true; });
+      ta.addEventListener('compositionend', () => { edComposing = false; edCache = null; edEnsureStructure(); edDecorate(); });
+      document.addEventListener('selectionchange', () => {
+        const s = getSelection();
+        if (s.rangeCount && ta.contains(s.anchorNode) && ta.contains(s.focusNode)) edGetSel();
+      });
+      ta.addEventListener('paste', (e) => {
+        const cd = e.clipboardData; if (!cd) return;
+        for (const it of (cd.items || [])) if (it.kind === 'file' && it.type.startsWith('image/')) return;   // 이미지는 별도 처리
+        e.preventDefault(); edInsertPlain(cd.getData('text/plain'));
+      });
+      ta.addEventListener('drop', (e) => {
+        const t = e.dataTransfer && e.dataTransfer.getData('text/plain');
+        if (t) { e.preventDefault(); edInsertPlain(t); }
+      });
+      edRender('', []);
+    }
+    /* ===== /REV 1.85 ===== */
 
     window.onload = init;
   </script>
