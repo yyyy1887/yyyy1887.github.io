@@ -4,6 +4,7 @@
   <!-- 
     ====================================================================
     [ REVISION HISTORY ]
+    - REV 1.86 (2026-12-02) : 노트에 표 기능 — 툴바 ▦ 버튼(크기 선택) 또는 /table 3x4 + Enter 로 삽입, 엑셀/시트에서 복사해 붙여넣으면 자동으로 표 변환. 칸을 직접 편집(Tab/Enter/방향키 이동), 행·열 추가/삭제, 표 삭제. 본문에는 마크다운 표(| a | b |)로 저장되어 모바일·검색·태그 인식 유지
     - REV 1.85 (2026-11-25) : 노트 입력창을 메모와 같은 서식 편집창으로 전환 — 입력하는 대로 서식 표시, Ctrl+B/I/U/X·형광펜을 켜고 이어서 입력, 선택한 글자만 A+/A− 크기 변경, 글머리·체크 줄 Enter 자동 이어쓰기, 실행 취소(Ctrl+Z) 유지, 붙여넣기는 일반 텍스트. 저장은 기존과 같은 텍스트(#태그·TODO·M: 일정·모바일 호환) + 서식 정보
     - REV 1.84 (2026-11-24) : 해시태그 체크박스 위치를 숫자(노트 수) 오른쪽 끝으로 이동
     - REV 1.83 (2026-11-24) : 화이트보드 카드/상자 크기가 다른 화면에 다녀오면 줄어드는 문제 수정(숨김 상태의 크기 0 저장 방지, 이미 줄어든 카드 자동 복구)
@@ -55,7 +56,7 @@
   -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My_Work_Space (REV 1.85)</title>
+  <title>My_Work_Space (REV 1.86)</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <!-- Google Identity Services (OAuth 2.0) -->
@@ -227,6 +228,23 @@
     .note-rich .img-anchor { user-select: none; }
     .note-rich .img-anchor img { pointer-events: none; }
     ::highlight(mws-tag) { color: #7f6df2; }
+    .note-rich .tbl-hide { display: none; }
+    .tbl-block { margin: 6px 0; white-space: normal; word-break: normal; cursor: default; }
+    .tbl-tools { display: flex; gap: 4px; margin-bottom: 4px; flex-wrap: wrap; opacity: 0; height: 22px; transition: opacity .12s; }
+    .tbl-block:hover .tbl-tools, .tbl-block:focus-within .tbl-tools { opacity: 1; }
+    .tbl-tools button { height: 22px; padding: 0 8px; font-size: 11px; background: var(--bg-hover); border: 1px solid var(--border); color: var(--text-main); border-radius: 5px; cursor: pointer; }
+    .tbl-tools button:hover { border-color: var(--accent); }
+    .tbl-tools .tbl-del:hover { border-color: #e57373; color: #e57373; }
+    .tbl-scroll { overflow-x: auto; max-width: 100%; padding-bottom: 2px; }
+    .tbl { border-collapse: collapse; font-size: .95em; }
+    .tbl th, .tbl td { border: 1px solid #5a5a5a; padding: 4px 10px; min-width: 72px; line-height: 1.5; vertical-align: top; outline: none; white-space: pre-wrap; word-break: break-word; }
+    .tbl th { background: rgba(127, 109, 242, .2); font-weight: 700; color: #fff; text-align: left; }
+    .tbl th:focus, .tbl td:focus { background: rgba(127, 109, 242, .14); box-shadow: inset 0 0 0 1px var(--accent); }
+    .tbl-picker { position: fixed; z-index: 9999; background: #262626; border: 1px solid #555; border-radius: 8px; padding: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.55); }
+    .tbl-picker .g { display: grid; grid-template-columns: repeat(8, 18px); gap: 2px; }
+    .tbl-picker .g i { display: block; width: 18px; height: 18px; border: 1px solid #5a5a5a; border-radius: 2px; cursor: pointer; }
+    .tbl-picker .g i.on { background: var(--accent); border-color: var(--accent); }
+    .tbl-picker .lb { margin-top: 6px; font-size: 12px; text-align: center; color: var(--text-muted); }
 
     .img-anchor { position: relative; display: inline-block; width: 0; height: 0; }
     .img-anchor img { position: absolute; left: 0; top: 2px; max-width: none; border-radius: 4px; border: 1px solid var(--border); background: #fff; }
@@ -651,7 +669,7 @@
           <button data-c="underline" title="밑줄 (Ctrl+U)"><u>U</u></button><button data-c="strike" title="취소선 (Ctrl+X)"><s>S</s></button>
           <button data-c="hl" title="형광펜 (Ctrl+Shift+H)"><span style="background:rgba(255,213,79,.5);padding:0 3px;">H</span></button>
           <button data-c="ul" title="글머리 기호 (Ctrl+Shift+L · Ctrl+Shift+8)">•</button>
-          <button data-c="big" title="글자 확대 (Ctrl+Shift+&gt; · Ctrl+])">A+</button><button data-c="small" title="글자 축소 (Ctrl+Shift+&lt; · Ctrl+[)">A−</button>
+          <button data-c="big" title="글자 확대 (Ctrl+Shift+&gt; · Ctrl+])">A+</button><button data-c="small" title="글자 축소 (Ctrl+Shift+&lt; · Ctrl+[)">A−</button><button data-c="table" title="표 삽입 (또는 /table 3x4 입력 후 Enter)">▦</button>
         </div>
         <div class="editor-wrapper">
           <div id="textarea-editor" class="note-rich is-empty" contenteditable="true" spellcheck="false" data-placeholder="내용을 입력하세요...&#10;&#10;@@ 대제목&#10;@@@ 중제목&#10;@@@@ 소제목&#10;&#10;#RP_SEC_표준_Slurry&#10;[] Slurry 휴미디 N2 Flow 유량 2~5LPM인지 확인 / @양승기"></div>
@@ -705,6 +723,13 @@
       <div class="revision-dashboard" id="revision-view">
         <div class="revision-title"><i class="fa-solid fa-code-branch" style="color: var(--accent);"></i> 프로그램 Revision 관리 이력</div>
         <div class="rev-list">
+          <div class="rev-card">
+            <div class="rev-card-header">
+              <span class="rev-version">REV 1.86</span>
+              <span class="rev-date">2026-12-02</span>
+            </div>
+            <div class="rev-desc">노트 표 기능: 툴바 ▦ 버튼(크기 선택) 또는 노트에 /table 3x4 입력 후 Enter 로 표 삽입. 엑셀·구글시트에서 복사해 붙여넣으면 자동으로 표로 변환. 칸을 바로 편집하고 Tab/Enter/방향키로 이동(마지막 칸에서 Tab/Enter 시 행 추가), 표 위에 마우스를 올리면 ＋행/＋열/－행/－열/표 삭제 버튼 표시. 본문에는 마크다운 표(| 항목 | 내용 |)로 저장되어 모바일·검색·#태그 인식은 그대로.</div>
+          </div>
           <div class="rev-card">
             <div class="rev-card-header">
               <span class="rev-version">REV 1.85</span>
@@ -3598,6 +3623,16 @@
           runNoteCommand(textarea, prevStart, nl, cmd);
           return;
         }
+        const tm = cmd.match(/^\/(table|표)\s*(\d+)\s*[x×*]\s*(\d+)$/);
+        if (tm) {                                       // /table 행x열 → 그 줄을 표로 교체
+          const R = Math.max(2, Math.min(50, +tm[2])), C = Math.max(1, Math.min(12, +tm[3]));
+          const gap = prevStart > 0 && TBL_LINE.test(value.slice(value.lastIndexOf('\n', prevStart - 2) + 1, prevStart - 1));   // 앞 표와 붙지 않게 빈 줄
+          const md = (gap ? '\n' : '') + tblMd(tblBlank(R, C)).join('\n'), base = prevStart + (gap ? 1 : 0);
+          edReplace(prevStart, nl, md); edSetSel(prevStart + md.length + 1); tblSave();
+          const L = edScan().lines.find(x => x.ls === base), w = L && L.el && L.el.previousElementSibling;
+          if (w && w.classList.contains('tbl-block')) tblFocusCell(w, 0, 0, true);
+          return;
+        }
         handleCalLine(lineText);
       });
     }
@@ -5013,6 +5048,7 @@
     function noteFmt(cmd) {
       const ta = document.getElementById('textarea-editor'), n = findNode(state.tree, state.activeNoteId);
       if (!ta || !n || n.type !== 'file') return;
+      const sa = getSelection().anchorNode; if (sa && tblIn(sa)) return;      // 표 칸 안에서는 서식 없음(일반 텍스트)
       ta.focus();
       if (cmd === 'big' || cmd === 'small') { noteFontStep(ta, cmd === 'big' ? 2 : -2); return; }
       if (cmd === 'ul') { noteBulletToggle(ta); return; }
@@ -5047,7 +5083,7 @@
         e.preventDefault(); e.stopPropagation(); noteFmt(cmd);
       }, true);
       document.addEventListener('mousedown', (e) => { if (e.target.closest && e.target.closest('.note-tb button')) e.preventDefault(); });
-      document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.note-tb button'); if (b) noteFmt(b.dataset.c); });
+      document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.note-tb button'); if (!b) return; if (b.dataset.c === 'table') tblPicker(b); else noteFmt(b.dataset.c); });
     }
     /* ===== /노트 서식 ===== */
 
@@ -5094,7 +5130,7 @@
             continue;
           }
           if (c.nodeType !== 1) continue;
-          if (c.classList && c.classList.contains('img-anchor')) continue;
+          if (c.classList && (c.classList.contains('img-anchor') || c.classList.contains('tbl-block'))) continue;
           const tag = c.tagName;
           if (tag === 'BR') {
             if (i === kids.length - 1 && node !== root) continue;      // 빈 줄 자리표시 <br>
@@ -5159,7 +5195,7 @@
     }
     function edGetSel() {
       const s = getSelection(), root = edRoot();
-      if (s.rangeCount && root.contains(s.anchorNode) && root.contains(s.focusNode)) {
+      if (s.rangeCount && root.contains(s.anchorNode) && root.contains(s.focusNode) && !tblIn(s.anchorNode)) {
         const r = s.getRangeAt(0), a = edOffset(r.startContainer, r.startOffset), b = edOffset(r.endContainer, r.endOffset);
         edLastSel = [Math.min(a, b), Math.max(a, b)];
       }
@@ -5232,10 +5268,12 @@
     }
     function edDecorateNow() {
       const root = edRoot(); if (!root) return;
-      const sc = edScan(), ranges = [];
-      sc.lines.forEach(L => {
+      const sc = edScan(), ranges = [], blocks = tblBlocks(sc), hide = new Set();
+      blocks.forEach(bk => { for (let k = 0; k < bk.n; k++) hide.add(bk.i + k); });
+      sc.lines.forEach((L, li) => {
         const el = L.el, t = L.text;
         if (el && el !== root) {
+          el.classList.toggle('tbl-hide', hide.has(li));
           const cal = t.match(CAL_LINE_REGEX), isM = cal && ['mm', 'calm'].includes(cal[1].toLowerCase());
           el.classList.toggle('cal-line', !!cal && !isM);
           el.classList.toggle('calm-line', !!cal && isM);
@@ -5259,6 +5297,11 @@
           if (s0 && e0) { const r = document.createRange(); r.setStart(s0[0], s0[1]); r.setEnd(e0[0], e0[1]); ranges.push(r); }
         }
       });
+      // 표 위젯: 표 줄(마크다운)은 감추고, 첫 줄 앞에 편집 가능한 표를 표시
+      const want = new Map();
+      blocks.forEach(bk => { const first = sc.lines[bk.i].el; if (first && first !== root) want.set(first, sc.lines.slice(bk.i, bk.i + bk.n).map(L => L.text)); });
+      root.querySelectorAll(':scope > .tbl-block').forEach(w => { const t = want.get(w.nextElementSibling); if (!t || w.dataset.k !== t.join('\n')) w.remove(); });
+      want.forEach((texts, first) => { const pv = first.previousElementSibling; if (!(pv && pv.classList.contains('tbl-block'))) root.insertBefore(tblBuild(texts), first); });
       if (window.CSS && CSS.highlights && window.Highlight) CSS.highlights.set('mws-tag', new Highlight(...ranges));
     }
     function edPointIn(L, rel) {
@@ -5291,6 +5334,7 @@
       });
       ta.setSelectionRange = (a, b) => edSetSel(a, b);
       ta.focus = function (opts) {
+        if (tblIn(document.activeElement)) return;      // 표 칸에서 입력 중이면 포커스를 빼앗지 않음
         nativeFocus.call(ta, Object.assign({ preventScroll: true }, opts || {}));
         const s = getSelection();
         if (!(s.rangeCount && ta.contains(s.anchorNode))) edSetSel(edLastSel[0], edLastSel[1]);
@@ -5321,14 +5365,212 @@
       });
       ta.addEventListener('paste', (e) => {
         const cd = e.clipboardData; if (!cd) return;
+        if (e.target !== ta && tblIn(e.target)) {                    // 표 칸: 한 줄 일반 텍스트
+          e.preventDefault(); e.stopImmediatePropagation();
+          document.execCommand('insertText', false, cd.getData('text/plain').replace(/\s*\r?\n\s*/g, ' ').replace(/\t/g, ' ')); return;
+        }
         for (const it of (cd.items || [])) if (it.kind === 'file' && it.type.startsWith('image/')) return;   // 이미지는 별도 처리
-        e.preventDefault(); edInsertPlain(cd.getData('text/plain'));
+        e.preventDefault();
+        const txt = cd.getData('text/plain'), rows = tblFromTsv(txt);
+        if (rows) tblInsert(rows); else edInsertPlain(txt);
       });
       ta.addEventListener('drop', (e) => {
+        if (e.target !== ta && tblIn(e.target)) { e.stopImmediatePropagation(); return; }
         const t = e.dataTransfer && e.dataTransfer.getData('text/plain');
         if (t) { e.preventDefault(); edInsertPlain(t); }
       });
+      tblBind(ta);
       edRender('', []);
+    }
+
+    /* ===== REV 1.86: 표 — 본문에는 마크다운 표(| a | b |)로 저장하고, 화면에서는 편집 가능한 표로 표시 ===== */
+    const TBL_LINE = /^\s*\|.*\|\s*$/, TBL_SEP = /^\s*\|(\s*:?-{3,}:?\s*\|)+\s*$/;
+    let tblCur = null;
+    const tblIn = (n) => { const el = n && (n.nodeType === 1 ? n : n.parentElement); return !!(el && el.closest && el.closest('.tbl-block')); };
+    const tblSplit = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, '|'));
+    function tblMd(rows) {
+      const esc = (c) => String(c == null ? '' : c).replace(/\s*\n\s*/g, ' ').replace(/\|/g, '\\|').trim();
+      const cols = rows[0].length, line = (r) => '| ' + r.map(esc).join(' | ') + ' |';
+      return [line(rows[0]), '| ' + Array(cols).fill('---').join(' | ') + ' |'].concat(rows.slice(1).map(line));
+    }
+    function tblBlocks(sc) {
+      const L = sc.lines, out = [];
+      for (let i = 0; i + 1 < L.length; i++) {
+        if (!TBL_LINE.test(L[i].text) || !TBL_SEP.test(L[i + 1].text)) continue;
+        let j = i + 2; while (j < L.length && TBL_LINE.test(L[j].text)) j++;
+        out.push({ i, n: j - i }); i = j - 1;
+      }
+      return out;
+    }
+    function tblFromTsv(text) {          // 엑셀/시트에서 복사한 탭 구분 텍스트 → 표
+      const ln = String(text || '').replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n');
+      if (ln.length < 2) return null;
+      const rows = ln.map(l => l.split('\t')), c = rows[0].length;
+      return (c >= 2 && c <= 30 && rows.every(r => r.length === c)) ? rows : null;
+    }
+    const tblBlank = (R, C) => { const h = []; for (let k = 1; k <= C; k++) h.push('열' + k); const rows = [h]; for (let r = 1; r < R; r++) rows.push(Array(C).fill('')); return rows; };
+
+    function tblBuild(texts) {
+      const rows = [tblSplit(texts[0])].concat(texts.slice(2).map(tblSplit)), cols = rows[0].length;
+      rows.forEach(r => { while (r.length < cols) r.push(''); r.length = cols; });
+      const w = document.createElement('div'); w.className = 'tbl-block'; w.contentEditable = 'false'; w.dataset.k = texts.join('\n');
+      w.innerHTML = '<div class="tbl-tools"><button data-a="addRow" title="현재 칸 아래에 행 추가">＋행</button><button data-a="addCol" title="현재 칸 오른쪽에 열 추가">＋열</button><button data-a="delRow" title="현재 행 삭제">－행</button><button data-a="delCol" title="현재 열 삭제">－열</button><button data-a="delTable" class="tbl-del" title="표 삭제">표 삭제</button></div><div class="tbl-scroll"><table class="tbl"><tbody></tbody></table></div>';
+      const tb = w.querySelector('tbody');
+      rows.forEach((r, ri) => {
+        const tr = document.createElement('tr');
+        r.forEach(v => { const c = document.createElement(ri === 0 ? 'th' : 'td'); c.contentEditable = 'plaintext-only'; if (c.contentEditable !== 'plaintext-only') c.contentEditable = 'true'; c.textContent = v; tr.appendChild(c); });
+        tb.appendChild(tr);
+      });
+      return w;
+    }
+    const tblRows = (w) => [...w.querySelectorAll('tr')].map(tr => [...tr.cells].map(c => c.textContent.replace(/\s*\n\s*/g, ' ')));
+    function tblLineIdx(w) { const nx = w.nextElementSibling; return edScan().lines.findIndex(L => L.el === nx); }
+
+    // 칸 입력 → 감춰둔 마크다운 줄에 반영 (줄 수가 같으면 제자리 수정)
+    function tblSyncWidget(w) {
+      const rows = tblRows(w), md = tblMd(rows), sc = edScan(), idx = tblLineIdx(w);
+      if (idx < 0 || sc.lines.length < idx + md.length) return false;
+      md.forEach((t, j) => {
+        const L = sc.lines[idx + j];
+        if (L.pieces.length) { L.pieces[0].node.nodeValue = t; for (let k = 1; k < L.pieces.length; k++) L.pieces[k].node.nodeValue = ''; }
+        else L.el.textContent = t;
+      });
+      w.dataset.k = md.join('\n'); edCache = null;
+      return true;
+    }
+    function tblCellInput(cell) {
+      const w = cell.closest('.tbl-block'); if (!w || !tblSyncWidget(w)) return;
+      const t = edGet(), n = findNode(state.tree, state.activeNoteId);
+      if (n && n.type === 'file') {
+        const mk = edMarks();
+        if (mk.length || (n.marks && n.marks.length)) { n.marks = mk; n.mh = mkHash(t); }
+        mkSnaps[n.id] = t; n.content = t; saveData();
+        clearTimeout(window.__rpTimer); window.__rpTimer = setTimeout(renderRightPanel, 400);
+      }
+    }
+
+    function edReplace(a, b, rep) {      // 구간 교체(화면 다시 그림, 서식 위치 보정)
+      const old = edGet(), nw = old.slice(0, a) + rep + old.slice(b);
+      edRender(nw, mkAdjust(edMarks(), old, nw));
+    }
+    function tblFocusCell(w, r, c, atEnd) {
+      const tr = w.querySelectorAll('tr')[r]; if (!tr) return;
+      const cell = tr.cells[Math.min(c, tr.cells.length - 1)]; if (!cell) return;
+      cell.focus();
+      const rg = document.createRange(); rg.selectNodeContents(cell); rg.collapse(atEnd === false);
+      const s = getSelection(); s.removeAllRanges(); s.addRange(rg);
+    }
+    function tblSave() { edRoot().dispatchEvent(new Event('input', { bubbles: true })); }
+    // 새 표를 현재 줄 아래(빈 줄이면 그 자리)에 삽입
+    function tblInsert(rows) {
+      const ta = edRoot(), v = edGet(), a = edGetSel()[0];
+      const ls = v.lastIndexOf('\n', a - 1) + 1; let le = v.indexOf('\n', a); if (le < 0) le = v.length;
+      const lines = tblMd(rows).join('\n'), blank = v.slice(ls, le).trim() === '';
+      let s0, e0, rep, caret;
+      let prevTbl = false;
+      if (blank) { if (ls > 0) prevTbl = TBL_LINE.test(v.slice(v.lastIndexOf('\n', ls - 2) + 1, ls - 1)); } else prevTbl = TBL_LINE.test(v.slice(ls, le));
+      if (blank && !prevTbl) { s0 = ls; e0 = le; rep = lines + (le === v.length ? '\n' : ''); caret = ls; }
+      else { s0 = e0 = le; rep = '\n' + lines + (le === v.length ? '\n' : ''); caret = le + 1; }
+      edReplace(s0, e0, rep);
+      edSetSel(caret); tblSave();
+      const L = edScan().lines.find(x => x.ls === caret), w = L && L.el && L.el.previousElementSibling;
+      if (w && w.classList.contains('tbl-block')) tblFocusCell(w, 0, 0, true);
+    }
+    // 표 구조 변경(행/열 추가·삭제, 표 삭제)
+    function tblOp(w, op, r, c) {
+      const rows = tblRows(w), idx = tblLineIdx(w); if (idx < 0) return;
+      const sc = edScan(), n = rows.length + 1, first = sc.lines[idx], last = sc.lines[Math.min(sc.lines.length - 1, idx + n - 1)];
+      let a = first.ls, b = last.ls + last.len, foc = null;
+      r = Math.max(0, Math.min(r == null ? rows.length - 1 : r, rows.length - 1)); c = Math.max(0, Math.min(c == null ? rows[0].length - 1 : c, rows[0].length - 1));
+      if (op === 'addRow') { rows.splice(r + 1, 0, Array(rows[0].length).fill('')); foc = [r + 1, c]; }
+      else if (op === 'addCol') { rows.forEach((x, i) => x.splice(c + 1, 0, i === 0 ? '열' + (x.length + 1) : '')); foc = [r, c + 1]; }
+      else if (op === 'delRow') { if (rows.length <= 1) { showCalToast('표에는 제목 행이 필요합니다. 표 전체를 지우려면 [표 삭제]를 누르세요.', true); return; } if (r === 0) { showCalToast('제목 행은 삭제할 수 없습니다.', true); return; } rows.splice(r, 1); foc = [Math.min(r, rows.length - 1), c]; }
+      else if (op === 'delCol') { if (rows[0].length <= 1) { showCalToast('열이 하나뿐이라 삭제할 수 없습니다.', true); return; } rows.forEach(x => x.splice(c, 1)); foc = [r, Math.min(c, rows[0].length - 1)]; }
+      else if (op === 'delTable') {
+        if (!confirm('이 표를 삭제할까요?')) return;
+        const v = sc.text; if (b < v.length) b += 1; else if (a > 0) a -= 1;
+        edReplace(a, b, ''); edSetSel(Math.min(a, edGet().length)); tblSave(); return;
+      }
+      edReplace(a, b, tblMd(rows).join('\n'));
+      tblSave();
+      const L = edScan().lines[idx], nw = L && L.el && L.el.previousElementSibling;
+      if (nw && nw.classList.contains('tbl-block') && foc) tblFocusCell(nw, foc[0], foc[1], true);
+    }
+    // 표 밖으로 나가기 (위/아래 줄로 캐럿 이동)
+    function tblExit(w, dir) {
+      const sc = edScan(), idx = tblLineIdx(w); if (idx < 0) return;
+      const n = tblRows(w).length + 1, ta = edRoot();
+      HTMLElement.prototype.focus.call(ta, { preventScroll: true });
+      if (dir < 0) { const L = sc.lines[idx - 1]; if (L) edSetSel(L.ls + L.len); else tblFocusCell(w, 0, 0, false); }
+      else {
+        let L = sc.lines[idx + n];
+        if (!L) { const end = sc.text.length; edReplace(end, end, '\n'); tblSave(); edSetSel(end + 1); return; }
+        edSetSel(L.ls);
+      }
+    }
+    function tblKey(e) {
+      if (e.isComposing || e.keyCode === 229) return false;
+      const cell = e.target.closest && e.target.closest('td,th'); if (!cell) return false;
+      const w = cell.closest('.tbl-block'), tr = cell.parentElement, rows = [...w.querySelectorAll('tr')];
+      const r = rows.indexOf(tr), c = [...tr.cells].indexOf(cell), R = rows.length, C = tr.cells.length;
+      const k = e.key;
+      if (k === 'Tab') {
+        e.preventDefault();
+        if (!e.shiftKey) { if (c < C - 1) tblFocusCell(w, r, c + 1); else if (r < R - 1) tblFocusCell(w, r + 1, 0); else tblOp(w, 'addRow', r, 0); }
+        else { if (c > 0) tblFocusCell(w, r, c - 1); else if (r > 0) tblFocusCell(w, r - 1, C - 1); }
+        return true;
+      }
+      if (k === 'Enter') { e.preventDefault(); if (r < R - 1) tblFocusCell(w, r + 1, c); else tblOp(w, 'addRow', r, c); return true; }
+      if (k === 'ArrowDown' && !e.shiftKey) { e.preventDefault(); if (r < R - 1) tblFocusCell(w, r + 1, c); else tblExit(w, 1); return true; }
+      if (k === 'ArrowUp' && !e.shiftKey) { e.preventDefault(); if (r > 0) tblFocusCell(w, r - 1, c); else tblExit(w, -1); return true; }
+      if (k === 'Escape') { e.preventDefault(); tblExit(w, 1); return true; }
+      return false;
+    }
+    // 표 바로 앞/뒤 줄에서 Backspace/Delete 로 표 줄이 합쳐지지 않게 보호
+    function tblGuardEdge(e) {
+      if ((e.key !== 'Backspace' && e.key !== 'Delete') || e.isComposing) return false;
+      const sc = edScan(), [a, b] = edGetSel(); if (a !== b) return false;
+      const L = sc.lines.find(x => a >= x.ls && a <= x.ls + x.len); if (!L || !L.el) return false;
+      if (e.key === 'Backspace' && a === L.ls) {
+        const li = sc.lines.indexOf(L), bk = tblBlocks(sc).find(x => x.i + x.n === li), fl = bk && sc.lines[bk.i].el, pv = fl && fl.previousElementSibling;
+        if (pv && pv.classList.contains('tbl-block')) { e.preventDefault(); tblFocusCell(pv, pv.querySelectorAll('tr').length - 1, 0, true); return true; }
+      }
+      if (e.key === 'Delete' && a === L.ls + L.len) { let nx = L.el.nextElementSibling; if (nx && nx.classList.contains('tbl-block')) { e.preventDefault(); tblFocusCell(nx, 0, 0, false); return true; } }
+      return false;
+    }
+    // 표 크기 선택 팝업
+    function tblPicker(btn) {
+      let pk = document.getElementById('tbl-picker'); if (pk) { pk.remove(); return; }
+      pk = document.createElement('div'); pk.id = 'tbl-picker'; pk.className = 'tbl-picker';
+      pk.innerHTML = '<div class="g">' + '<i></i>'.repeat(64) + '</div><div class="lb">표 크기를 선택하세요</div>';
+      document.body.appendChild(pk);
+      const rc = btn.getBoundingClientRect(); pk.style.left = Math.max(8, Math.min(rc.left, innerWidth - 190)) + 'px'; pk.style.top = (rc.bottom + 6) + 'px';
+      const cells = [...pk.querySelectorAll('i')], lb = pk.querySelector('.lb');
+      const paint = (r, c) => { cells.forEach((x, i) => x.classList.toggle('on', Math.floor(i / 8) <= r && (i % 8) <= c)); lb.textContent = (r + 1) + ' 행 × ' + (c + 1) + ' 열 (제목 행 포함)'; };
+      cells.forEach((x, i) => {
+        x.addEventListener('mouseover', () => paint(Math.floor(i / 8), i % 8));
+        x.addEventListener('click', () => { const R = Math.max(2, Math.floor(i / 8) + 1), C = (i % 8) + 1; pk.remove(); edRoot().focus(); tblInsert(tblBlank(R, C)); });
+      });
+      pk.addEventListener('mousedown', (e) => e.preventDefault());
+      setTimeout(() => {
+        const off = (e) => { if (!pk.contains(e.target) && e.target !== btn) { pk.remove(); document.removeEventListener('mousedown', off, true); } };
+        document.addEventListener('mousedown', off, true);
+      }, 0);
+    }
+    function tblBind(ta) {
+      ta.addEventListener('input', (e) => { if (e.target !== ta && tblIn(e.target)) { e.stopImmediatePropagation(); tblCellInput(e.target); } }, true);
+      ta.addEventListener('keydown', (e) => {
+        if (e.target !== ta && tblIn(e.target)) { if (tblKey(e)) { e.stopImmediatePropagation(); return; } if (!e.isComposing) e.stopImmediatePropagation(); return; }
+        if (tblGuardEdge(e)) e.stopImmediatePropagation();
+      }, true);
+      ta.addEventListener('focusin', (e) => { const c = e.target.closest && e.target.closest('td,th'); if (c && tblIn(c)) tblCur = c; });
+      ta.addEventListener('mousedown', (e) => { if (e.target.closest && e.target.closest('.tbl-tools button')) e.preventDefault(); });
+      ta.addEventListener('click', (e) => {
+        const b = e.target.closest && e.target.closest('.tbl-tools button'); if (!b) return;
+        const w = b.closest('.tbl-block'); let r = null, c = null;
+        if (tblCur && tblCur.isConnected && w.contains(tblCur)) { r = [...w.querySelectorAll('tr')].indexOf(tblCur.parentElement); c = [...tblCur.parentElement.cells].indexOf(tblCur); }
+        tblOp(w, b.dataset.a, r, c);
+      });
     }
     /* ===== /REV 1.85 ===== */
 
