@@ -4,6 +4,7 @@
   <!-- 
     ====================================================================
     [ REVISION HISTORY ]
+    - REV 1.87 (2026-12-11) : 해시태그 더블클릭 입력이 항상 맨 윗줄에 들어가던 문제 수정 — 커서가 있던 줄·위치에 입력(노트를 막 연 경우는 노트 끝). 한 번 클릭의 모아보기 전환은 0.35초 뒤에 실행
     - REV 1.86 (2026-12-02) : 노트에 표 기능 — 툴바 ▦ 버튼(크기 선택) 또는 /table 3x4 + Enter 로 삽입, 엑셀/시트에서 복사해 붙여넣으면 자동으로 표 변환. 칸을 직접 편집(Tab/Enter/방향키 이동), 행·열 추가/삭제, 표 삭제. 본문에는 마크다운 표(| a | b |)로 저장되어 모바일·검색·태그 인식 유지
     - REV 1.85 (2026-11-25) : 노트 입력창을 메모와 같은 서식 편집창으로 전환 — 입력하는 대로 서식 표시, Ctrl+B/I/U/X·형광펜을 켜고 이어서 입력, 선택한 글자만 A+/A− 크기 변경, 글머리·체크 줄 Enter 자동 이어쓰기, 실행 취소(Ctrl+Z) 유지, 붙여넣기는 일반 텍스트. 저장은 기존과 같은 텍스트(#태그·TODO·M: 일정·모바일 호환) + 서식 정보
     - REV 1.84 (2026-11-24) : 해시태그 체크박스 위치를 숫자(노트 수) 오른쪽 끝으로 이동
@@ -56,7 +57,7 @@
   -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My_Work_Space (REV 1.86)</title>
+  <title>My_Work_Space (REV 1.87)</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <!-- Google Identity Services (OAuth 2.0) -->
@@ -723,6 +724,13 @@
       <div class="revision-dashboard" id="revision-view">
         <div class="revision-title"><i class="fa-solid fa-code-branch" style="color: var(--accent);"></i> 프로그램 Revision 관리 이력</div>
         <div class="rev-list">
+          <div class="rev-card">
+            <div class="rev-card-header">
+              <span class="rev-version">REV 1.87</span>
+              <span class="rev-date">2026-12-11</span>
+            </div>
+            <div class="rev-desc">해시태그 더블클릭 입력 위치 수정: 노트에서 커서가 있던 줄(커서 위치)에 #태그가 입력됨. 이전에는 모아보기 화면으로 전환되는 순간 커서 위치가 맨 앞으로 초기화되어 항상 첫 줄에 들어갔음. 다른 노트를 막 열어 커서를 둔 적이 없으면 노트 끝에 입력. 한 번 클릭 시 모아보기 전환은 0.35초 뒤에 실행(더블클릭 판별).</div>
+          </div>
           <div class="rev-card">
             <div class="rev-card-header">
               <span class="rev-version">REV 1.86</span>
@@ -2673,16 +2681,17 @@
 
     /* REV 1.80: 해시태그 트리 더블클릭 → 노트 커서 위치에 #태그 입력
        (첫 클릭에서 화면이 다시 그려지므로 dblclick 이벤트 대신 클릭 간격(400ms)으로 판정) */
-    let _htLast = { p: '', t: 0 };
+    let _htLast = { p: '', t: 0 }, _htTimer = 0;
     function hashtagRowClick(fullPath) {
       const now = Date.now();
-      if (_htLast.p === fullPath && now - _htLast.t < 400) {
+      clearTimeout(_htTimer);
+      if (_htLast.p === fullPath && now - _htLast.t < 350) {      // 더블클릭 → 노트의 커서 위치에 #태그 입력
         _htLast = { p: '', t: 0 };
         insertHashtagIntoNote(fullPath);
         return;
       }
       _htLast = { p: fullPath, t: now };
-      selectHashtagNode(fullPath);
+      _htTimer = setTimeout(() => selectHashtagNode(fullPath), 350);   // 한 번 클릭 → 잠시 기다렸다가 모아보기
     }
 
     function insertHashtagIntoNote(fullPath) {
@@ -2704,10 +2713,11 @@
       ta.focus();
       const v = ta.value;
       let st = ta.selectionStart, en = ta.selectionEnd;
-      if (typeof st !== 'number' || (st === 0 && en === 0 && document.activeElement !== ta)) { st = en = v.length; }
+      if (typeof st !== 'number') { st = en = v.length; }
       const before = st > 0 ? v[st - 1] : '\n';
       const lead = (before === '\n' || before === ' ' || before === '\t') ? '' : ' ';
-      ta.setRangeText(lead + '#' + fullPath + ' ', st, en, 'end');
+      const nx = v[en], tail = (nx === ' ' || nx === '\t') ? '' : ' ';      // 뒤에 이미 공백이 있으면 중복하지 않음
+      ta.setRangeText(lead + '#' + fullPath + tail, st, en, 'end');
       triggerEditorInput();
     }
 
@@ -5195,7 +5205,7 @@
     }
     function edGetSel() {
       const s = getSelection(), root = edRoot();
-      if (s.rangeCount && root.contains(s.anchorNode) && root.contains(s.focusNode) && !tblIn(s.anchorNode)) {
+      if (root.offsetParent !== null && document.activeElement === root && s.rangeCount && root.contains(s.anchorNode) && root.contains(s.focusNode) && !tblIn(s.anchorNode)) {
         const r = s.getRangeAt(0), a = edOffset(r.startContainer, r.startOffset), b = edOffset(r.endContainer, r.endOffset);
         edLastSel = [Math.min(a, b), Math.max(a, b)];
       }
@@ -5246,9 +5256,10 @@
       edDecorate(true);
     }
     function edLoad(text, marks, id) {
-      const root = edRoot();
+      const root = edRoot(), focused = document.activeElement === root, sel = edGetSel().slice();
       edRender(text, marks);
-      if (id !== edLoadedId) { root.scrollTop = 0; edLoadedId = id; }
+      if (id !== edLoadedId) { root.scrollTop = 0; edLoadedId = id; edLastSel = [text.length, text.length]; if (focused) edSetSel(text.length); }
+      else if (focused) edSetSel(sel[0], sel[1]);     // 같은 노트를 다시 그릴 때는 커서 위치 유지
     }
     // 브라우저가 만든 구조가 줄(div) 단위가 아니면 정리
     function edEnsureStructure() {
@@ -5335,9 +5346,9 @@
       ta.setSelectionRange = (a, b) => edSetSel(a, b);
       ta.focus = function (opts) {
         if (tblIn(document.activeElement)) return;      // 표 칸에서 입력 중이면 포커스를 빼앗지 않음
+        const keep = edLastSel.slice(), was = document.activeElement === ta;
         nativeFocus.call(ta, Object.assign({ preventScroll: true }, opts || {}));
-        const s = getSelection();
-        if (!(s.rangeCount && ta.contains(s.anchorNode))) edSetSel(edLastSel[0], edLastSel[1]);
+        if (!was) edSetSel(keep[0], keep[1]);           // 새로 포커스를 받을 때 캐럿이 맨 앞으로 가는 것을 마지막 커서 위치로 되돌림
       };
       ta.setRangeText = function (rep, s0, e0, mode) {
         rep = String(rep);
