@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- REV 1.86-M (2026-12-03) : 하단 탭 개편(홈/노트/#태그/TODO/일정/설정) · 홈 대시보드(할 일 현황·우선 처리 업무·오늘 미팅·이번 주 필수 업무·메모) · TODO 모아보기(TODO/지속관리/제외/완료, 체크로 완료 처리) · #해시태그 트리/모아보기 · 노트 서식 편집(웹 REV 1.85 와 같은 방식: 굵게/기울임/밑줄/취소선/형광펜/글자 크기, 글머리·체크 줄 Enter 이어쓰기) · #태그 입력 추천 / REV 1.63-M (2026-11-19) : 노트 내용 검색(🔍) 추가, 바로가기 폴더(scGroups) 보존 / 커밋 시 DB.md의 바로가기(shortcuts)를 보존 / 모바일 크롬 주소창 높이 변화 시 화면이 겹쳐 보이는 문제 보정(dvh 높이, 리사이즈 시 다시 그리기) / 일정 구분자 M:(토마토) / MM:(포도) (기존 cal:/calm: 도 인식) / 구글 캘린더 일정 알림 없음으로 등록/수정 / GitHub → 구글 드라이브 저장소(내 드라이브 맨 위 DB.md / Secret은 DB_secret.md), 잠금 해제 시 자동 불러오기 / 커밋 시 DB.md의 대시보드 메모(dashMemo)를 보존 / 접속 시 항상 잠금 화면, 🔑 7번 연속 클릭으로 해제 / 앱 비밀번호 잠금(설정 탭에서 저장/해제, 해시 저장) 추가 / 동기화 위치/내용 시각 분리(movedAt) / Secret 탭(별도 창/분리 저장소 DB_secret.md) 추가 / 동기화 버그 수정(ID 기준 병합/삭제기록/커밋 전 병합) / /save, /load 명령(Enter 시 실행 후 줄 삭제) 추가 / 모바일 버전 (노트 / 달력 / MT / 설정). 데스크톱 버전과 같은 localStorage 키·DB.md 사용 -->
+<!-- REV 1.89-M (2026-12-22) : 미사용 시 자동 저장(마지막 사용 후 ①분 → 저장, 사용 없이 ②분 후 ③분마다 저장 · 분 단위 옵션은 설정 탭에서 변경) · 상단 ☁ 상태 표시 · 닫기 전 경고 · (선택) 로그인 없는 Apps Script 웹앱 연결 · 구글 로그인 토큰 재사용 / REV 1.86-M (2026-12-03) : 하단 탭 개편(홈/노트/#태그/TODO/일정/설정) · 홈 대시보드(할 일 현황·우선 처리 업무·오늘 미팅·이번 주 필수 업무·메모) · TODO 모아보기(TODO/지속관리/제외/완료, 체크로 완료 처리) · #해시태그 트리/모아보기 · 노트 서식 편집(웹 REV 1.85 와 같은 방식: 굵게/기울임/밑줄/취소선/형광펜/글자 크기, 글머리·체크 줄 Enter 이어쓰기) · #태그 입력 추천 / REV 1.63-M (2026-11-19) : 노트 내용 검색(🔍) 추가, 바로가기 폴더(scGroups) 보존 / 커밋 시 DB.md의 바로가기(shortcuts)를 보존 / 모바일 크롬 주소창 높이 변화 시 화면이 겹쳐 보이는 문제 보정(dvh 높이, 리사이즈 시 다시 그리기) / 일정 구분자 M:(토마토) / MM:(포도) (기존 cal:/calm: 도 인식) / 구글 캘린더 일정 알림 없음으로 등록/수정 / GitHub → 구글 드라이브 저장소(내 드라이브 맨 위 DB.md / Secret은 DB_secret.md), 잠금 해제 시 자동 불러오기 / 커밋 시 DB.md의 대시보드 메모(dashMemo)를 보존 / 접속 시 항상 잠금 화면, 🔑 7번 연속 클릭으로 해제 / 앱 비밀번호 잠금(설정 탭에서 저장/해제, 해시 저장) 추가 / 동기화 위치/내용 시각 분리(movedAt) / Secret 탭(별도 창/분리 저장소 DB_secret.md) 추가 / 동기화 버그 수정(ID 기준 병합/삭제기록/커밋 전 병합) / /save, /load 명령(Enter 시 실행 후 줄 삭제) 추가 / 모바일 버전 (노트 / 달력 / MT / 설정). 데스크톱 버전과 같은 localStorage 키·DB.md 사용 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>My_Work_Space Mobile (REV 1.86-M)</title>
+<title>My_Work_Space Mobile (REV 1.89-M)</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root{--bg:#1e1e1e;--bg2:#252526;--bd:#2d2d2d;--tx:#dcddde;--mu:#8e8e93;--ac:#7f6df2;--tomato:#d50000;--grape:#8e24aa}
@@ -49,6 +49,7 @@ nav button.on{color:#fff;background:var(--ac)}
 .etb{display:flex;overflow-x:auto}
 .etb button{flex:1 0 auto;min-width:46px;height:44px;background:none;border:0;font-size:17px;color:var(--tx)}
 .etb button:active{background:var(--ac)}
+.syncb{flex:none;height:28px;padding:0 9px;border-radius:14px;border:1px solid var(--bd);background:#2d2d30;color:var(--mu);font-size:11px;white-space:nowrap}.syncb.ok{color:#81c995}.syncb.dirty{color:#ffd54f}.syncb.busy{color:var(--ac)}.syncb.err{color:#ff8a80;border-color:#7a2a2a}
 .seg{display:flex;margin:10px 12px 0;border:1px solid var(--bd);border-radius:8px;overflow:hidden}
 .seg button{flex:1;padding:9px 0;background:var(--bg2);border:0;font-size:14px;color:var(--mu)}.seg button.on{background:var(--ac);color:#fff}
 .chips{display:flex;gap:6px;padding:10px 12px 2px;overflow-x:auto}
@@ -95,7 +96,7 @@ input.f,select.f{width:100%;background:#1e1e1e;border:1px solid var(--bd);color:
 </style>
 </head>
 <body>
-<header><button class="hb" id="back" hidden>‹</button><span id="ttl"></span><span id="act"></span></header>
+<header><button class="hb" id="back" hidden>‹</button><span id="ttl"></span><button class="syncb" id="syncb" data-a="sy">☁</button><span id="act"></span></header>
 <main id="main"></main>
 <nav id="nav">
   <button data-t="home"><b>🏠</b>홈</button>
@@ -132,19 +133,19 @@ const hasPw=()=>{const c=pcfg();return!!(c.appPwHash||c.appPassword)};
 async function unlock(){const i=$('#lki'),c=pcfg(),v=i.value.trim();let ok=false;
   if(c.appPwHash)ok=(await pwHash(v))===c.appPwHash;
   else if(c.appPassword){ok=v===c.appPassword;if(ok){c.appPwHash=await pwHash(v);delete c.appPassword;localStorage.setItem(GK,JSON.stringify(c))}}
-  if(ok){window.mwsUnlocked=true;$('#lock').style.display='none';i.value='';$('#lkd').textContent='설정된 비밀번호를 입력하세요.';$('#lkd').style.color='';driveLoad()}
+  if(ok){window.mwsUnlocked=true;$('#lock').style.display='none';i.value='';$('#lkd').textContent='설정된 비밀번호를 입력하세요.';$('#lkd').style.color='';syncStart()}
   else{$('#lkd').textContent='비밀번호가 일치하지 않습니다.';$('#lkd').style.color='#ff8a80';i.value='';i.focus()}}
 async function setPw(v){v=(v||'').trim();if(!v)return toast('새 비밀번호를 입력하세요',1);const c=pcfg();c.appPwHash=await pwHash(v);delete c.appPassword;localStorage.setItem(GK,JSON.stringify(c));toast('비밀번호가 저장되었습니다. 다음 접속부터 적용됩니다.');render()}
 function clearPw(){if(!hasPw())return toast('설정된 비밀번호가 없습니다',1);if(!confirm('잠금을 해제할까요?'))return;const c=pcfg();delete c.appPwHash;delete c.appPassword;localStorage.setItem(GK,JSON.stringify(c));toast('잠금이 해제되었습니다.');render()}
 let _opOk=false;try{_opOk=IS_SECRET&&!!window.opener&&window.opener.mwsUnlocked===true}catch(e){}
-if(_opOk){window.mwsUnlocked=true;const go=()=>{document.removeEventListener('pointerdown',go);driveLoad()};document.addEventListener('pointerdown',go);setTimeout(()=>toast('화면을 한 번 터치하면 드라이브에서 불러옵니다.'),600)}else{$('#lock').style.display='flex'}
-let kc=0,kt=null;$('#lkk').addEventListener('click',()=>{kc++;clearTimeout(kt);kt=setTimeout(()=>{kc=0},2000);if(kc>=7){kc=0;window.mwsUnlocked=true;$('#lock').style.display='none';$('#lki').value='';driveLoad()}});
+if(_opOk){window.mwsUnlocked=true;const go=()=>{document.removeEventListener('pointerdown',go);syncStart()};document.addEventListener('pointerdown',go);setTimeout(()=>toast('화면을 한 번 터치하면 드라이브에서 불러옵니다.'),600)}else{$('#lock').style.display='flex'}
+let kc=0,kt=null;$('#lkk').addEventListener('click',()=>{kc++;clearTimeout(kt);kt=setTimeout(()=>{kc=0},2000);if(kc>=7){kc=0;window.mwsUnlocked=true;$('#lock').style.display='none';$('#lki').value='';syncStart()}});
 $('#lkb').onclick=unlock;$('#lki').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
 
 /* ---------- 데이터 (데스크톱과 같은 localStorage 키 공유) ---------- */
 function load(){try{const p=JSON.parse(localStorage.getItem(SK)||'{}');S.dashMemo=p.dashMemo;S.dashMemoAt=p.dashMemoAt||0;S.tree=p.tree||[];S.activeNoteId=p.activeNoteId||null;S.selectedFolderId=p.selectedFolderId||null;S.del=p.deletedIds||{}}catch(e){}}
 function save(){try{stampChanges(S.tree,S.del)}catch(e){console.error(e)}let p={};try{p=JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){}
-  Object.assign(p,{tree:S.tree,activeNoteId:S.activeNoteId,selectedFolderId:S.selectedFolderId,deletedIds:S.del});if(S.dashMemo!==undefined){p.dashMemo=S.dashMemo;p.dashMemoAt=S.dashMemoAt||0}localStorage.setItem(SK,JSON.stringify(p))}
+  Object.assign(p,{tree:S.tree,activeNoteId:S.activeNoteId,selectedFolderId:S.selectedFolderId,deletedIds:S.del});if(S.dashMemo!==undefined){p.dashMemo=S.dashMemo;p.dashMemoAt=S.dashMemoAt||0}localStorage.setItem(SK,JSON.stringify(p));try{syncAfterSave()}catch(e){}}
     /* ===== 동기화 코어 (REV 1.57): ID 기준 병합 + 내용/위치 변경시각 분리 + 삭제 기록 =====
    - updatedAt : 이름/내용/태그 등 '내용' 변경 시각
    - movedAt   : 폴더 '위치' 변경 시각  → 다른 기기에서 내용만 고쳐도 이동이 되돌려지지 않음
@@ -254,7 +255,7 @@ let tc=null,tok=null,tokExp=0,q=[],flushing=false,authing=false;
 function toast(m,er){const t=document.createElement('div');t.className='toast'+(er?' er':'');t.textContent=m;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),er?6000:3500)}
 function initTok(){if(tc||!window.google||!google.accounts)return;
   tc=google.accounts.oauth2.initTokenClient({client_id:CID,scope:SCOPES,
-    callback:r=>{authing=false;if(r.error){q=[];W.splice(0).forEach(f=>f(false));toast('구글 인증 오류',1);return}tok=r.access_token;tokExp=Date.now()+((+r.expires_in||3600)-60)*1000;flush();W.splice(0).forEach(f=>f(true))},
+    callback:r=>{authing=false;if(r.error){q=[];W.splice(0).forEach(f=>f(false));toast('구글 인증 오류',1);return}tok=r.access_token;tokExp=Date.now()+((+r.expires_in||3600)-60)*1000;try{localStorage.setItem('mws_gtok',JSON.stringify({t:tok,e:tokExp}))}catch(e){}flush();W.splice(0).forEach(f=>f(true))},
     error_callback:()=>{authing=false;W.splice(0).forEach(f=>f(false));if(q.length){q=[];toast('인증 창이 닫혀 취소되었습니다. 해당 줄에서 Enter를 다시 누르세요.',1)}}})}
 function enqueue(noteId,info,extra){const k=key(info);if(q.some(j=>j.noteId===noteId&&j.key===k))return;q.push(Object.assign({noteId,key:k,info,retry:0},extra||{}));pump()}
 function pump(){if(!q.length)return;if(!tok||Date.now()>tokExp){initTok();if(!tc){q=[];toast('Google 서비스를 불러오지 못했습니다. 네트워크를 확인하세요.',1);return}
@@ -324,6 +325,13 @@ function setHTML(){const c=JSON.parse(localStorage.getItem(GK)||'{}');
   return`<div class="pad"><div class="empty" style="padding:0 0 12px">데이터는 구글 드라이브 <b>내 드라이브 맨 위</b>의 DB.md(Secret은 DB_secret.md)에 저장됩니다. 파일 공유는 "제한됨"을 유지하세요.</div>
   <label>앱 비밀번호 (이 기기 접속 시 잠금 · 현재: ${hasPw()?'설정됨':'설정 안 됨'})</label><input class="f" id="gp" type="password" placeholder="새 비밀번호">
   <div style="display:flex;gap:8px;margin-bottom:14px"><button class="btn" style="flex:1;padding:10px" data-a="pws">비밀번호 저장</button><button class="btn g" style="flex:1;padding:10px" data-a="pwc">잠금 해제</button></div>
+  <label style="display:flex;gap:8px;align-items:center;color:var(--tx);font-size:15px"><input type="checkbox" id="sya" ${syncCfg().auto!==false?'checked':''}> <b>미사용 시 자동 저장</b></label>
+  <div style="font-size:13px;line-height:2.6;color:var(--tx);margin:6px 0">① 마지막 사용 후 <input class="f" id="syt1" type="number" min="1" max="1440" value="${syncOpts().t1}" style="width:68px;display:inline-block;padding:6px"> 분 동안 사용이 없으면 저장<br>② 사용 없이 <input class="f" id="syt2" type="number" min="1" max="1440" value="${syncOpts().t2}" style="width:68px;display:inline-block;padding:6px"> 분이 지나면 저장, 이후 <input class="f" id="syt3" type="number" min="1" max="1440" value="${syncOpts().t3}" style="width:68px;display:inline-block;padding:6px"> 분마다 계속 저장</div>
+  <button class="btn" style="width:100%;padding:10px" data-a="syo">옵션 저장</button>
+  <div style="font-size:11px;color:var(--mu);line-height:1.6;margin:6px 0 14px">'사용' = 터치·입력·스크롤. 저장 시 드라이브의 최신 DB.md 와 먼저 병합하고, 내용이 달라졌을 때만 파일에 씁니다. 상단 ☁ 배지를 누르면 지금 저장합니다.</div>
+  <details style="margin:0 0 14px"><summary style="color:var(--mu);font-size:12px">(선택) 구글 로그인 없이 저장 — Apps Script 웹앱 ${syncCfg().url?'· 연결됨':''}</summary>
+  <input class="f" id="syu" placeholder="웹앱 URL (https://script.google.com/macros/s/…/exec)" value="${esc(syncCfg().url||'')}"><input class="f" id="syk" type="password" placeholder="비밀키 (웹앱 코드의 SECRET_KEY)" value="${esc(syncCfg().key||'')}">
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="flex:1;padding:10px" data-a="syc">연결 테스트</button><button class="btn g" style="flex:1;padding:10px" data-a="syx">연결 해제</button></div></details>
   <div style="display:flex;gap:8px"><button class="btn" style="flex:1;padding:11px" data-a="gl">드라이브에서 불러오기</button><button class="btn g" style="flex:1;padding:11px" data-a="gc">드라이브에 저장</button></div>
   <div class="empty" style="padding:14px 0">M:test_abc_abcd / CE:2026-11-04 → 토마토 종일 일정<br>MM:test_abc_abcd / CE:2026-11-04 → 포도 종일 일정 (MT 트리 제외)<br>줄 끝에서 Enter를 치면 구글 캘린더에 등록됩니다.</div></div>`}
 
@@ -381,10 +389,10 @@ function newNote(){const n={id:'note-'+Date.now(),name:'제목 없는 항목',ty
 /* ---------- 구글 드라이브 저장소 ---------- */
 const W=[],DRIVE_NAME=DB_FILE,DRIVE_ID_KEY='mws_drive_id_'+(IS_SECRET?'secret':'main');
 (function(){try{const c=pcfg();if(c.token||c.repo||c.branch){delete c.token;delete c.repo;delete c.branch;localStorage.setItem(GK,JSON.stringify(c))}}catch(e){}})();
-function ensureTok(){return new Promise((res,rej)=>{if(tok&&Date.now()<tokExp)return res();initTok();if(!tc)return rej(new Error('Google 로그인 서비스를 불러오지 못했습니다.'));
+function ensureTok(quiet){return new Promise((res,rej)=>{if(tok&&Date.now()<tokExp)return res();if(quiet)return rej(Object.assign(new Error('구글 로그인이 필요합니다.'),{code:'LOGIN'}));initTok();if(!tc)return rej(new Error('Google 로그인 서비스를 불러오지 못했습니다.'));
   W.push(ok=>ok?res():rej(new Error('구글 로그인이 취소되었거나 실패했습니다.')));if(!authing){authing=true;tc.requestAccessToken({prompt:''})}})}
 async function gFetch(url,o){o=o||{};const r=await fetch(url,Object.assign({},o,{headers:Object.assign({Authorization:'Bearer '+tok},o.headers||{})}));
-  if(r.status===401){tok=null;throw new Error('구글 인증이 만료되었습니다. 다시 시도하세요.')}return r}
+  if(r.status===401){tok=null;tokExp=0;try{localStorage.removeItem('mws_gtok')}catch(e){}throw Object.assign(new Error('구글 인증이 만료되었습니다. 다시 로그인이 필요합니다.'),{code:'LOGIN'})}return r}
 async function driveFindId(){const c=localStorage.getItem(DRIVE_ID_KEY);
   if(c){const r=await gFetch('https://www.googleapis.com/drive/v3/files/'+c+'?fields=id,trashed');if(r.ok){const j=await r.json();if(!j.trashed)return c}localStorage.removeItem(DRIVE_ID_KEY)}
   const q=encodeURIComponent("name='"+DRIVE_NAME+"' and 'root' in parents and trashed=false");
@@ -400,15 +408,159 @@ async function driveWriteDB(id,md){let r;
   if(!r.ok)throw new Error('드라이브 저장 실패 ('+r.status+')');const j=await r.json();if(j.id)localStorage.setItem(DRIVE_ID_KEY,j.id)}
 function applyRemote(rd){const mg=mergeSync(S.tree,S.del,rd.tree||[],rd.deletedIds||{});S.tree=mg.tree;S.del=mg.del;syncReset(S.tree);
   const rt=rd.dashMemoAt||0;if(rd.dashMemo!==undefined&&rt>(S.dashMemoAt||0)){S.dashMemo=rd.dashMemo;S.dashMemoAt=rt}   // 메모는 더 최근 수정본 채택
-  save();render()}
-async function driveLoad(){try{toast('☁ 드라이브에서 불러오는 중...');await ensureTok();const id=await driveFindId();
-  if(!id){toast('드라이브에 '+DRIVE_NAME+' 파일이 없습니다. /save 로 새로 만드세요.',1);return}
-  const rd=await driveReadDB(id);if(!rd)throw new Error('DB 파일 형식 오류');applyRemote(rd);toast('☁ 드라이브 데이터를 병합하여 불러왔습니다.')}catch(e){toast('불러오기 실패: '+e.message,1)}}
-async function driveSave(){try{await ensureTok();const id=await driveFindId();let rm={};
-  if(id){const rd=await driveReadDB(id);if(rd){rm={dashMemo:rd.dashMemo,dashMemoAt:rd.dashMemoAt,shortcuts:rd.shortcuts,shortcutsAt:rd.shortcutsAt,scGroups:rd.scGroups};applyRemote(rd)}}
-  let o={};try{o=JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){}
+  save();if(!(UI.tab==='notes'&&UI.view==='edit'))render()}
+function buildMd(rm){let o={};try{o=JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){}
   const data={tree:S.tree,selectedFolderId:S.selectedFolderId,activeNoteId:S.activeNoteId,sortMode:o.sortMode,todoColumns:o.todoColumns,deletedIds:S.del,dashMemo:S.dashMemo!==undefined?S.dashMemo:rm.dashMemo,dashMemoAt:S.dashMemo!==undefined?S.dashMemoAt:rm.dashMemoAt,shortcuts:rm.shortcuts,shortcutsAt:rm.shortcutsAt,scGroups:rm.scGroups};
-  await driveWriteDB(id,'# My_Work_Space Database\n\n```json\n'+JSON.stringify(data,null,2)+'\n```\n');toast('☁ 드라이브에 저장했습니다. ('+DRIVE_NAME+')')}catch(e){toast('저장 실패: '+e.message,1)}}
+  return'# My_Work_Space Database\n\n```json\n'+JSON.stringify(data,null,2)+'\n```\n'}
+const SY={local:()=>[S.tree,S.del,[S.dashMemoAt||0]],remote:rd=>[rd.dashMemoAt||0],apply:rd=>applyRemote(rd),build:rd=>buildMd(rd||{}),toast:(m,e)=>toast(m,e),tok:q=>ensureTok(q),setTok:(t,e)=>{tok=t;tokExp=e},
+  canPull:()=>!edComposing&&!(UI.tab==='notes'&&UI.view==='edit'),after:()=>{}};
+/* ===== 미사용 시 자동 저장 (REV 1.89) =====
+   웹사이트가 열려 있는 동안 '사용(클릭·입력·스크롤 등)'이 없으면 저장합니다. (시간은 옵션에서 변경)
+     ① 마지막 사용 후 t1 분 동안 사용이 없으면 → 저장 1회
+     ② 사용 없이 t2 분이 지나면 → 그때 저장 후, 이후 t3 분마다 계속 저장 (사용을 다시 시작하면 ①부터 다시)
+   저장 = 드라이브의 최신 DB.md 와 병합한 뒤, 내용이 달라졌을 때만 파일에 씁니다. (수동 /save·/load 도 그대로 사용 가능) */
+const SYNC_KEY = 'mws_sync_cfg';
+let syncBusy = false, syncAgain = null, syncReady = false, syncLastSig = null, syncApplying = false, syncLastAt = 0, syncSt = 'idle', syncMsg = '', syncLoginArmed = false;
+let syncLastAct = Date.now(), syncRanIdle = false, syncPhaseB = false, syncLastRun = 0;
+const syncCfg = () => { try { return JSON.parse(localStorage.getItem(SYNC_KEY) || '{}'); } catch (e) { return {}; } };
+const syncIsScript = () => { const c = syncCfg(); return !!(c.url && c.key); };
+const syncAutoOn = () => syncCfg().auto !== false;
+function syncOpts() {                  // 옵션(분): t1=사용 없음 → 저장, t2=이 시간 이상 쉬면 정기 저장 시작, t3=정기 저장 간격
+  const c = syncCfg(), n = (v, d) => { v = Math.round(Number(v)); return v >= 1 && v <= 1440 ? v : d; };
+  const t1 = n(c.t1, 2); let t2 = n(c.t2, 8); const t3 = n(c.t3, 10); if (t2 < t1) t2 = t1;
+  return { t1, t2, t3 };
+}
+function sigOf(tree, del, extra) {
+  const a = []; (function w(ns) { (ns || []).forEach(n => { a.push(n.id + ':' + (n.updatedAt || 0) + ':' + (n.movedAt || 0)); if (n.children) w(n.children); }); })(tree);
+  a.sort(); return a.join('|') + '#' + Object.keys(del || {}).length + '#' + (extra || []).join(',');
+}
+const syncSig = () => { const d = SY.local(); return sigOf(d[0], d[1], d[2]); };
+
+async function scriptCall(op, extra) {
+  const c = syncCfg(); let r;
+  try {
+    r = await fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow',
+      body: JSON.stringify(Object.assign({ op, key: c.key, file: IS_SECRET ? 'secret' : 'main' }, extra || {})) });
+  } catch (e) { throw new Error('웹앱에 연결할 수 없습니다. (네트워크/URL 확인)'); }
+  if (!r.ok) throw new Error('웹앱 응답 오류 (' + r.status + ')');
+  let j; try { j = await r.json(); } catch (e) { throw new Error('웹앱 응답을 해석할 수 없습니다. 배포 설정(액세스 권한: 모든 사용자)을 확인하세요.'); }
+  if (!j.ok) throw new Error(j.error === 'unauthorized' ? '비밀키가 일치하지 않습니다.' : (j.error || '웹앱 오류'));
+  return j;
+}
+async function remoteRead(quiet) {      // → { exists, rd }
+  if (syncIsScript()) {
+    const j = await scriptCall('read'); if (!j.exists) return { exists: false, rd: null };
+    const m = String(j.text || '').match(/```json\n([\s\S]*?)\n```/); let rd = null; try { rd = m ? JSON.parse(m[1]) : null; } catch (e) { }
+    return { exists: true, rd };
+  }
+  await SY.tok(quiet); const id = await driveFindId();
+  if (!id) return { exists: false, rd: null };
+  return { exists: true, rd: await driveReadDB(id) };
+}
+async function remoteWrite(md, quiet) {
+  if (syncIsScript()) { await scriptCall('write', { text: md }); return; }
+  await SY.tok(quiet); const id = await driveFindId(); await driveWriteDB(id, md);
+}
+
+function setSync(st, msg) {
+  syncSt = st; syncMsg = msg || '';
+  const b = document.getElementById('syncb'); if (!b) return;
+  const hm = (t) => { const d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); };
+  const T = { off: ['☁ 수동', ''], idle: ['☁ 대기', ''], busy: ['⟳ 동기화 중', 'busy'], ok: ['☁ ' + hm(syncLastAt || Date.now()), 'ok'], dirty: ['● 변경됨', 'dirty'], err: ['⚠ 오류', 'err'], login: ['🔑 로그인', 'err'] }[st] || ['☁', ''];
+  b.textContent = T[0]; b.className = 'syncb ' + T[1];
+  b.title = (st === 'dirty' ? '아직 저장되지 않은 변경이 있습니다. 사용이 ' + syncOpts().t1 + '분 동안 없으면 자동 저장됩니다. (누르면 지금 저장)' : st === 'ok' ? '마지막 동기화 ' + hm(syncLastAt) + ' — 누르면 지금 동기화' : st === 'err' ? msg + ' — 누르면 다시 시도' : st === 'login' ? '구글 로그인이 필요합니다. 누르면 로그인 창을 엽니다.' : T[0]);
+}
+
+async function syncRun(o) {
+  o = o || {}; const mode = o.mode || 'auto';
+  if (syncBusy) { syncAgain = syncAgain || o; return; }
+  syncBusy = true; syncLastRun = Date.now(); setSync('busy');
+  try {
+    const { exists, rd } = await remoteRead(!!o.quiet);
+    let remoteSig = null;
+    if (exists && rd) {
+      const re = SY.remote(rd); remoteSig = sigOf(rd.tree, rd.deletedIds, re);
+      syncApplying = true; try { SY.apply(rd); } finally { syncApplying = false; }
+    } else if (exists && !rd) throw new Error('DB 파일 형식 오류 (DB.md 내용을 확인하세요)');
+    syncReady = true; syncLastAt = Date.now();
+    const localSig = syncSig();
+    const need = mode === 'save' || (mode === 'auto' && localSig !== remoteSig);
+    if (need) { await remoteWrite(SY.build(rd || {}), !!o.quiet); syncLastSig = localSig; }
+    else syncLastSig = remoteSig !== null ? remoteSig : localSig;
+    if (!o.quiet || mode === 'save') {
+      SY.toast(mode === 'save' ? '☁ 드라이브에 저장했습니다. (' + DB_FILE + ')' : need ? '☁ 동기화했습니다. (불러오기 + 저장)' : (exists ? '☁ 드라이브 데이터를 병합하여 불러왔습니다.' : '☁ 드라이브에 ' + DB_FILE + ' 이 아직 없습니다.'));
+    }
+    setSync(syncAutoOn() ? 'ok' : 'off');
+    if (mode !== 'save') syncAfterSave();
+    if (SY.after) SY.after(o);
+  } catch (e) {
+    if (e && e.code === 'LOGIN') { setSync('login'); syncArmLogin(); }
+    else { setSync('err', e.message); if (!o.quiet) SY.toast((mode === 'save' ? '저장 실패: ' : '동기화 실패: ') + e.message, true); }
+  } finally {
+    syncBusy = false;
+    if (syncAgain) { const n = syncAgain; syncAgain = null; setTimeout(() => syncRun(n), 300); }
+  }
+}
+function syncAfterSave() {          // 데이터가 바뀌면 '변경됨' 표시 (저장은 미사용 감지 시점에 진행)
+  if (syncApplying || !syncReady) return;
+  if (!syncAutoOn()) { setSync('off'); return; }
+  if (syncSig() === syncLastSig) { if (syncSt === 'dirty') setSync('ok'); return; }
+  if (syncSt !== 'busy' && syncSt !== 'dirty') setSync('dirty');
+}
+const syncDirty = () => syncReady && syncAutoOn() && syncSig() !== syncLastSig;
+function syncStart() { syncRun({ mode: 'load', quiet: false }); }   // 잠금 해제 직후: 드라이브 최신본 불러와 병합 (기존과 동일)
+function syncClick() { syncRun({ mode: 'auto', quiet: false }); }     // 배지를 누르면 지금 바로 저장(병합 후)
+function syncArmLogin() {           // 구글 로그인 방식: 토큰이 만료되면 다음 클릭/키 입력 때 로그인 창을 엽니다 (브라우저가 허용하는 시점)
+  if (syncLoginArmed) return; syncLoginArmed = true; SY.toast('🔑 구글 로그인이 필요합니다. 화면을 한 번 클릭하면 로그인 창이 열립니다.');
+  const go = () => { syncLoginArmed = false; document.removeEventListener('pointerdown', go, true); document.removeEventListener('keydown', go, true); syncRun({ mode: 'auto', quiet: false }); };
+  document.addEventListener('pointerdown', go, true); document.addEventListener('keydown', go, true);
+}
+function syncBeacon() {             // 닫는 순간 마지막 시도(웹앱 방식, 64KB 이하일 때만 가능)
+  try {
+    if (!syncIsScript() || !navigator.sendBeacon) return; const c = syncCfg();
+    const body = JSON.stringify({ op: 'write', key: c.key, file: IS_SECRET ? 'secret' : 'main', text: SY.build({}) });
+    if (body.length < 60000) navigator.sendBeacon(c.url, new Blob([body], { type: 'text/plain;charset=UTF-8' }));
+  } catch (e) { }
+}
+function syncActivity() { syncLastAct = Date.now(); syncRanIdle = false; syncPhaseB = false; }
+function syncTick() {               // 15초마다 '미사용 시간'을 확인
+  if (!syncReady || !syncAutoOn() || syncBusy) return;
+  const o = syncOpts(), now = Date.now(), idle = now - syncLastAct;
+  if (idle >= o.t2 * 60000) {       // ② 오래 쉬는 중: 진입 즉시 1회, 이후 t3 분마다
+    if (!syncPhaseB || now - syncLastRun >= o.t3 * 60000) { syncPhaseB = true; syncRun({ mode: 'auto', quiet: true }); }
+  } else if (idle >= o.t1 * 60000 && !syncRanIdle) {   // ① 사용 없음 t1 분 → 1회
+    syncRanIdle = true; syncRun({ mode: 'auto', quiet: true });
+  }
+}
+function syncInit() {
+  try { const g = JSON.parse(localStorage.getItem('mws_gtok') || 'null'); if (g && g.e > Date.now() + 60000) SY.setTok(g.t, g.e); } catch (e) { }
+  setSync(syncAutoOn() ? 'idle' : 'off');
+  ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll', 'input'].forEach(ev => document.addEventListener(ev, syncActivity, { capture: true, passive: true }));
+  setInterval(syncTick, 15000);
+  window.addEventListener('beforeunload', (e) => { if (syncDirty()) { syncBeacon(); e.preventDefault(); e.returnValue = ''; } });
+}
+function syncSaveOpts(o) {          // 옵션 저장 (분 단위)
+  const n = (v, d) => { v = Math.round(Number(v)); return v >= 1 && v <= 1440 ? v : d; };
+  const t1 = n(o.t1, 2); let t2 = n(o.t2, 8); const t3 = n(o.t3, 10), fixed = t2 < t1; if (fixed) t2 = t1;
+  const c = syncCfg(); c.auto = !!o.auto; c.t1 = t1; c.t2 = t2; c.t3 = t3; localStorage.setItem(SYNC_KEY, JSON.stringify(c));
+  syncActivity(); setSync(c.auto ? (syncReady ? (syncSig() === syncLastSig ? 'ok' : 'dirty') : 'idle') : 'off');
+  SY.toast(c.auto ? `✅ 자동 저장 옵션을 저장했습니다. (사용 없음 ${t1}분 → 저장, ${t2}분 이상 쉬면 ${t3}분마다 저장)` + (fixed ? ' ※ 두 번째 시간은 첫 번째보다 작을 수 없어 같은 값으로 맞췄습니다.' : '') : '자동 저장을 껐습니다. (/save · /load · Drive 저장 버튼으로 직접 저장)');
+}
+async function syncApplyCfg(url, key) {      // (선택) Apps Script 웹앱 연결 — 로그인 없이 저장하고 싶을 때
+  url = (url || '').trim(); key = (key || '').trim(); const c = syncCfg();
+  if (!url && !key) { delete c.url; delete c.key; localStorage.setItem(SYNC_KEY, JSON.stringify(c)); SY.toast('웹앱 연결 정보를 비웠습니다. (구글 로그인 방식으로 동작)'); return; }
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url) && !/^http:\/\/(127\.0\.0\.1|localhost)[:\/]/.test(url)) { SY.toast('웹앱 URL 형식이 올바르지 않습니다. (https://script.google.com/macros/s/…/exec)', true); return; }
+  if (!key) { SY.toast('비밀키를 입력하세요.', true); return; }
+  c.url = url; c.key = key; localStorage.setItem(SYNC_KEY, JSON.stringify(c));
+  try {
+    const j = await scriptCall('ping');
+    SY.toast('✅ 웹앱 연결 성공 — ' + DB_FILE + (j.exists ? ' 확인됨' : ' 없음(첫 저장 때 새로 만듭니다)'));
+    syncRun({ mode: 'load', quiet: false });
+  } catch (e) { setSync('err', e.message); SY.toast('연결 실패: ' + e.message, true); }
+}
+function driveLoad() { return syncRun({ mode: 'load', quiet: false }); }
+function driveSave() { return syncRun({ mode: 'save', quiet: false }); }
+/* ===== /자동 동기화 ===== */
 
 
 /* ===== 서식 유틸 (웹 REV 1.85 와 동일: 본문=일반 텍스트, 서식=marks) ===== */
@@ -651,12 +803,16 @@ document.addEventListener('click',e=>{
   else if(a==='to'){const t=parseTodos().find(x=>x.id===el.dataset.id);if(t)openAt(t.noteId,t.lineIndex)}
   else if(a==='tgt'){const p=el.dataset.p;UI.tgo[p]=!UI.tgo[p];render()}
   else if(a==='tgo'){UI.tagSel=el.dataset.p;UI.view='agg';render()}
+  else if(a==='sy')syncClick();
+  else if(a==='syo'){syncSaveOpts({auto:$('#sya').checked,t1:$('#syt1').value,t2:$('#syt2').value,t3:$('#syt3').value});if(UI.tab==='set')render()}
+  else if(a==='syc')syncApplyCfg($('#syu').value,$('#syk').value).then(()=>{if(UI.tab==='set')render()});
+  else if(a==='syx'){$('#syu').value='';$('#syk').value='';syncApplyCfg('','').then(()=>{if(UI.tab==='set')render()})}
   else if(a==='pws')setPw($('#gp').value);
   else if(a==='pwc')clearPw();
   else if(a==='gl')driveLoad();
   else if(a==='gc')driveSave()});
 
-(async function init(){if(IS_SECRET){document.title='Secret - My_Work_Space';document.documentElement.style.setProperty('--ac','#b5563a')}load();syncReset(S.tree);render();await loadDB();render()})();
+(async function init(){if(IS_SECRET){document.title='Secret - My_Work_Space';document.documentElement.style.setProperty('--ac','#b5563a')}load();syncReset(S.tree);syncInit();render();await loadDB();render()})();
 </script>
 </body>
 </html>
